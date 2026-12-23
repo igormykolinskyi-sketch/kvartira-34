@@ -112,7 +112,8 @@
       <span class="btn btn-power"></span>
       <div class="screen">
         <div class="notch"></div>
-        <iframe src="index.html" title="Квартира 34"></iframe>
+        <iframe id="app" title="Квартира 34"></iframe>
+        <script>document.getElementById("app").src = "index.html?t=" + Date.now();</script>
       </div>
     </div>
   </div>

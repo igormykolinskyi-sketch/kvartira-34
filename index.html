@@ -328,7 +328,7 @@ figcaption span{flex:1;min-width:0;overflow-wrap:anywhere}
 .notify-toggle svg{width:16px;height:16px}
 .notify-toggle[aria-pressed="true"]{color:var(--accent-soft);border-color:rgba(167,139,250,.45)}
 /* вікно «Що нового» */
-.whatsnew-overlay{position:fixed;inset:0;z-index:170;display:none;align-items:center;justify-content:center;
+.whatsnew-overlay{position:fixed;inset:0;z-index:190;display:none;align-items:center;justify-content:center;
   background:rgba(6,6,10,.88);backdrop-filter:blur(6px);padding:14px;overflow-y:auto}
 .whatsnew-overlay.show{display:flex}
 .whatsnew-window{width:min(520px,100%);margin:auto;background:var(--card);
@@ -769,18 +769,6 @@ $("#notify-toggle").addEventListener("click",function(){
     toast("Сповіщення вимкнено");
   }
 });
-/* вікно «Що нового» */
-(function(){
-  var overlay=$("#whatsnew-overlay");
-  function open(){ overlay.classList.add("show"); }
-  function close(){ overlay.classList.remove("show"); }
-  $("#whatsnew-btn").addEventListener("click",open);
-  $("#whatsnew-close").addEventListener("click",close);
-  overlay.addEventListener("click",function(e){ if(e.target===overlay) close(); });
-  document.addEventListener("keydown",function(e){
-    if(e.key==="Escape" && overlay.classList.contains("show")) close();
-  });
-})();
 renderNotifyToggle();
 var NOTIFY_ICONS = {
   chat:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 4.5H4a1 1 0 0 0-1 1V17l4.2-3.2H20a1 1 0 0 0 1-1V5.5a1 1 0 0 0-1-1Z"/></svg>',
@@ -1803,6 +1791,23 @@ firebase.auth().onAuthStateChanged(function(u){
   else stopSync();
 });
 refreshStatus();
+})();
+</script>
+<script>
+/* вікно «Що нового»: окремий скрипт і делегування кліків,
+   щоб кнопка працювала незалежно від інших скриптів сторінки */
+(function(){
+  function overlay(){ return document.getElementById("whatsnew-overlay"); }
+  document.addEventListener("click", function(e){
+    var o = overlay(); if(!o) return;
+    if(e.target.closest && e.target.closest("#whatsnew-btn")){ o.classList.add("show"); }
+    else if(e.target.closest && e.target.closest("#whatsnew-close")){ o.classList.remove("show"); }
+    else if(e.target === o){ o.classList.remove("show"); }
+  });
+  document.addEventListener("keydown", function(e){
+    var o = overlay();
+    if(e.key === "Escape" && o && o.classList.contains("show")) o.classList.remove("show");
+  });
 })();
 </script>
 </body>
