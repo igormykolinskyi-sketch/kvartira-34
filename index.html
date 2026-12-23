@@ -208,8 +208,20 @@ figure img{width:100%;height:100%;object-fit:cover;display:block;cursor:zoom-in}
 #photo-delete-yes{background:var(--grad);color:#1b1430}
 #photo-delete-no{background:#23232f;color:#fff}
 
-/* chat */
-.chat-box{display:flex;flex-direction:column;gap:10px;height:min(56dvh,620px);min-height:300px;overflow-y:auto;overflow-x:hidden;padding:4px 2px;
+/* chat — на весь екран вкладки: повідомлення займають усю доступну висоту,
+   поле вводу закріплене одразу над нижнім меню (саме меню без змін) */
+body[data-tab="chat"]{padding-bottom:0}
+body[data-tab="chat"] .wrap{height:100vh;height:100dvh;display:flex;flex-direction:column;
+  padding-bottom:calc(96px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+#panel-chat.active{display:flex;flex:1;min-height:0}
+#panel-chat .card{flex:1;min-height:0;width:100%;display:flex;flex-direction:column;
+  background:transparent;border:0;box-shadow:none;padding:0;margin-bottom:0}
+#panel-chat h2{font-size:24px;margin-bottom:14px}
+#panel-chat .sub{display:none}
+#chat-empty{flex:1;min-height:0}
+.chat-presence,.chat-form,.recording-bar{flex:none}
+body[data-tab="chat"] .toast{bottom:calc(156px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.chat-box{display:flex;flex-direction:column;gap:10px;flex:1;min-height:0;height:auto;overflow-y:auto;overflow-x:hidden;padding:4px 2px;
   scrollbar-width:thin;scrollbar-color:rgba(167,139,250,.5) transparent}
 .chat-box::-webkit-scrollbar{width:5px}
 .chat-box::-webkit-scrollbar-thumb{background:rgba(167,139,250,.45);border-radius:99px}
@@ -238,9 +250,9 @@ figure img{width:100%;height:100%;object-fit:cover;display:block;cursor:zoom-in}
 .chat-icon-btn:hover{background:rgba(167,139,250,.12)}
 .chat-emoji-btn{border:0;background:transparent;width:40px;height:44px;flex:none;font-size:20px;padding:0}
 .chat-action-btn{background:var(--grad);color:#1b1430;border-color:transparent;font-weight:700}
-/* панель емодзі — поверх нижнього меню (z-index 60), повністю видима над ним */
+/* панель емодзі — поверх нижнього меню (z-index 60) і поля вводу, повністю видима над ними */
 .emoji-panel{display:none;position:fixed;left:50%;transform:translateX(-50%);z-index:90;
-  bottom:calc(96px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  bottom:calc(156px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
   width:min(560px,calc(100vw - 24px));height:min(210px,calc(100dvh - 130px));
   background:var(--card);border:1px solid var(--line);border-radius:18px;
   padding:12px;overflow-y:auto;overflow-x:hidden;box-shadow:0 18px 44px rgba(0,0,0,.55);
