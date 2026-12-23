@@ -1424,6 +1424,12 @@ $("#emoji-grid").innerHTML=CHAT_EMOJI.map(function(e){
 $("#chat-emoji-btn").addEventListener("click",function(){
   $("#emoji-panel").classList.toggle("open");
 });
+document.addEventListener("click",function(e){
+  var panel=$("#emoji-panel");
+  if(!panel.classList.contains("open")) return;
+  if(panel.contains(e.target) || e.target.closest("#chat-emoji-btn")) return;
+  panel.classList.remove("open");
+});
 $("#emoji-grid").addEventListener("click",function(e){
   var b=e.target.closest("[data-emoji]"); if(!b) return;
   var input=$("#chat-input");
