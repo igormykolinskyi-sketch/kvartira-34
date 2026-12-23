@@ -211,9 +211,6 @@ figcaption span{flex:1;min-width:0;overflow-wrap:anywhere}
 .chat-form input{flex:1;min-width:0;border-radius:999px;padding-left:18px}
 .chat-form .btn{border-radius:999px}
 
-/* footer tools */
-.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.tools .note{flex:1 1 220px;color:var(--muted);font-size:13px;margin:0}
 .toast{position:fixed;left:50%;bottom:calc(104px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
   transform:translate(-50%,20px);background:#262633;color:var(--ink);font-weight:600;
   border:1px solid var(--line);border-radius:999px;padding:12px 22px;opacity:0;pointer-events:none;
@@ -548,13 +545,6 @@ body[data-tab="home"] .sky{opacity:1}
     </div>
   </section>
 
-  <div class="card">
-    <div class="tools">
-      <button class="btn ghost small" type="button" id="export">⬇ Експорт</button>
-      <button class="btn ghost small" type="button" id="import-btn">⬆ Імпорт</button>
-      <input type="file" id="import-file" accept="application/json,.json" hidden>
-    </div>
-  </div>
 </div>
 
 <div class="lightbox" id="lightbox" role="dialog" aria-label="Перегляд фото">
@@ -1074,47 +1064,6 @@ function renderChat(){
   renderStats();
 }
 function scrollChat(){ var b=$("#chat-box"); b.scrollTop=b.scrollHeight; }
-
-/* export / import */
-$("#export").addEventListener("click",function(){
-  var blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"});
-  var a=document.createElement("a");
-  a.href=URL.createObjectURL(blob);
-  a.download="kvartira34-"+new Date().toISOString().slice(0,10)+".json";
-  document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(function(){URL.revokeObjectURL(a.href);},2000);
-  toast("Файл експортовано");
-});
-$("#import-btn").addEventListener("click",function(){ $("#import-file").click(); });
-$("#import-file").addEventListener("change",function(){
-  var f=this.files[0]; this.value=""; if(!f) return;
-  var r=new FileReader();
-  r.onload=function(){
-    try{
-      var data=JSON.parse(r.result);
-      function str(v,n){ return typeof v==="string" ? v.slice(0,n||500) : ""; }
-      function person(v){ return v==="Даніл" ? "Даніл" : "Ігор"; }
-      state={
-        shop:(Array.isArray(data.shop)?data.shop:[]).filter(function(i){return i&&str(i.name,80);}).map(function(i){
-          return {id:id(),name:str(i.name,80),qty:str(i.qty,20),done:!!i.done,by:person(i.by)}; }),
-        tasks:(Array.isArray(data.tasks)?data.tasks:[]).filter(function(t){return t&&str(t.title,120);}).map(function(t){
-          return {id:id(),title:str(t.title,120),
-            assignee:(t.assignee==="Даніл"||t.assignee==="Обидва")?t.assignee:"Ігор",
-            date:/^\d{4}-\d{2}-\d{2}$/.test(t.date||"")?t.date:"",
-            done:!!t.done,by:person(t.by),
-            comments:(Array.isArray(t.comments)?t.comments:[]).filter(function(c){return c&&str(c.text);}).map(function(c){
-              return {id:id(),author:person(c.author),text:str(c.text),time:str(c.time,20)}; })}; }),
-        photos:(Array.isArray(data.photos)?data.photos:[]).filter(function(p){
-            return p&&typeof p.src==="string"&&/^data:image\/(png|jpe?g|gif|webp);base64,[A-Za-z0-9+/=\s]+$/.test(p.src); })
-          .map(function(p){ return {id:id(),src:p.src,name:str(p.name,120)||"Фото",by:person(p.by)}; }),
-        chat:(Array.isArray(data.chat)?data.chat:[]).filter(function(m){return m&&str(m.text);}).map(function(m){
-          return {id:id(),author:person(m.author),text:str(m.text),time:str(m.time,20)}; })
-      };
-      renderAll(); toast("Дані імпортовано");
-    }catch(err){ toast("Не вдалося прочитати файл"); }
-  };
-  r.readAsText(f);
-});
 
 function renderAll(){ renderShop(); renderTasks(); renderPhotos(); renderChat(); }
 
