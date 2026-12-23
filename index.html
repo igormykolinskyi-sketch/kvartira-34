@@ -934,6 +934,9 @@ var NOTIFY_ICONS = {
 };
 function showNotify(title, body, tab){
   if(!notifyOn) return;
+  /* чат відкритий: повідомлення і так видно, сповіщення не показуємо
+     (ні popup, ні системне через AndroidBridge; push на закриту програму не чіпаємо) */
+  if(tab === "chat" && document.body.dataset.tab === "chat") return;
   if(document.hidden){
     /* програма у фоні: системне сповіщення через оболонку APK */
     if(window.AndroidBridge && typeof AndroidBridge.notify==="function"){
