@@ -529,9 +529,10 @@ body[data-tab="home"] .sky{opacity:1}
         <input type="text" id="task-title" class="grow" style="width:100%" placeholder="Що треба зробити?" autocomplete="off" maxlength="120">
         <div class="row" style="margin-top:12px">
           <select id="task-assignee" aria-label="Виконавець" style="flex:1 1 150px">
-            <option value="Ігор">Виконавець: Ігор</option>
-            <option value="Даніл">Виконавець: Даніл</option>
-            <option value="Обидва">Виконавець: обидва</option>
+            <option value="Ігор">Ігор</option>
+            <option value="Даня">Даня</option>
+            <option value="Славік">Славік</option>
+            <option value="Анастасія">Анастасія</option>
           </select>
           <input type="date" id="task-date" aria-label="Дата" style="flex:1 1 150px">
         </div>
@@ -977,7 +978,7 @@ function renderTasks(){
   $("#task-empty").style.display = state.tasks.length ? "none":"block";
   $("#task-list").innerHTML = state.tasks.map(function(t){
     var overdue = t.date && !t.done && new Date(t.date+"T00:00:00") < today;
-    var badgeCls = t.assignee==="Даніл" ? "danil" : (t.assignee==="Ігор" ? "igor" : "");
+    var badgeCls = (t.assignee==="Даніл"||t.assignee==="Даня") ? "danil" : (t.assignee==="Ігор" ? "igor" : "");
     var comments = t.comments.length ? t.comments.map(function(c){
       return '<div class="comment"><div class="avatar '+avatarClass(c.author)+'">'+esc(initial(c.author))+'</div>'
         +'<div class="body"><div class="who-line">'+esc(c.author)+' · '+esc(c.time)+'</div>'
