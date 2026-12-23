@@ -1304,6 +1304,9 @@ var lastKnown = {};       /* section -> {id:{json,ord}} last cloud state */
 var pushing = false, pushQueued = false, pushTimer = null;
 var pendingWrites = false, fromCache = true;
 var errorToastShown = false;
+var pushStatus = ""; /* діагностика push у шапці */
+var pushTimerToken = null;
+var pushToastShown = false;
 var blockedPhotos = {};   /* id -> json that was too big to sync */
 Object.keys(SECTIONS).forEach(function(name){ lastKnown[name] = {}; });
 
@@ -1313,14 +1316,20 @@ function localSection(name){ return window.kv34GetState()[name]; }
 function toast(msg){ if(window.kv34Toast) window.kv34Toast(msg); }
 
 function refreshStatus(){
+  var push = pushStatus ? " · Push: " + pushStatus : "";
   if(!user){ setStatus("","Синхронізація: увійди"); return; }
-  if(!navigator.onLine){ setStatus("offline","Офлайн · дані на пристрої"); return; }
-  if(!initialReady){ setStatus("syncing","Підключення…"); return; }
+  if(!navigator.onLine){ setStatus("offline","Офлайн · дані на пристрої" + push); return; }
+  if(!initialReady){ setStatus("syncing","Підключення…" + push); return; }
   if(pushing || pushTimer || pendingWrites){
-    setStatus("syncing","Синхронізація…"); return;
+    setStatus("syncing","Синхронізація…" + push); return;
   }
-  if(fromCache){ setStatus("syncing","Синхронізація…"); return; }
-  setStatus("online","Онлайн · синхронізовано");
+  if(fromCache){ setStatus("syncing","Синхронізація…" + push); return; }
+  setStatus("online","Онлайн · синхронізовано" + push);
+}
+function setPushStatus(text){
+  pushStatus = text;
+  window.kv34PushStatus = text;
+  refreshStatus();
 }
 window.addEventListener("online",function(){ refreshStatus(); schedulePush(); });
 window.addEventListener("offline",refreshStatus);
@@ -1527,23 +1536,59 @@ function push(){
 }
 
 function saveFcmToken(u){
-  try{
-    if(!window.AndroidBridge || !AndroidBridge.getFcmToken) return;
-    var tries = 0;
-    (function attempt(){
-      var token = "";
-      try{ token = AndroidBridge.getFcmToken() || ""; }catch(e){}
-      if(token){
-        var name = u.displayName || (u.email ? u.email.split("@")[0] : "Користувач");
-        db.collection("kvartira34").doc("tokens").collection("items").doc(u.uid).set({
-          token: token, name: name, email: u.email || "",
-          platform: "android", _updatedAt: Date.now(), _updatedBy: u.uid
-        }, { merge:true }).catch(function(){});
-      } else if(++tries < 12){
-        setTimeout(attempt, 5000);
+  if(pushTimerToken){ clearTimeout(pushTimerToken); pushTimerToken = null; }
+  pushToastShown = false;
+  if(!window.AndroidBridge || typeof AndroidBridge.getFcmToken !== "function"){
+    setPushStatus("потрібен APK");
+    return;
+  }
+  setPushStatus("реєстрація…");
+  var tries = 0;
+  var savedToken = "";
+  function schedule(ms){
+    if(pushTimerToken) clearTimeout(pushTimerToken);
+    pushTimerToken = setTimeout(attempt, ms);
+  }
+  function attempt(){
+    if(!user || user.uid !== u.uid) return; /* вийшов/інший акаунт */
+    var token = "";
+    try{ token = AndroidBridge.getFcmToken() || ""; }catch(e){}
+    if(!token){
+      tries++;
+      var err = "";
+      try{
+        if(typeof AndroidBridge.getFcmTokenError === "function")
+          err = AndroidBridge.getFcmTokenError() || "";
+      }catch(e){}
+      setPushStatus(err ? "помилка токена" : "очікую токен…");
+      if(tries === 6 && !pushToastShown){
+        pushToastShown = true;
+        toast("Push: телефон не дав токен сповіщень. Онови APK до останньої версії і відкрий програму ще раз.");
       }
-    })();
-  }catch(e){}
+      schedule(tries < 12 ? 5000 : 30000); /* не здаємось: далі кожні 30 с */
+      return;
+    }
+    if(token === savedToken){ schedule(300000); return; } /* перевірка ротації */
+    var name = u.displayName || (u.email ? u.email.split("@")[0] : "Користувач");
+    db.collection("kvartira34").doc("tokens").collection("items").doc(u.uid).set({
+      token: token, name: name, email: u.email || "",
+      platform: "android", _updatedAt: Date.now(), _updatedBy: u.uid
+    }, { merge:true }).then(function(){
+      savedToken = token;
+      tries = 0;
+      setPushStatus("увімкнено ✓");
+      schedule(300000);
+    }).catch(function(err){
+      setPushStatus("помилка збереження");
+      if(!pushToastShown){
+        pushToastShown = true;
+        toast("Push: не вдалося зберегти токен (" +
+          ((err && err.code) || "помилка") + "). Повторюю спроби.");
+      }
+      schedule(15000);
+    });
+  }
+  attempt();
 }
 function startSync(u){
   stopSync();
@@ -1575,6 +1620,8 @@ function startSync(u){
     });
 }
 function stopSync(){
+  if(pushTimerToken){ clearTimeout(pushTimerToken); pushTimerToken = null; }
+  pushStatus = "";
   unsubs.forEach(function(un){ try{ un(); }catch(e){} });
   unsubs = [];
   user = null;

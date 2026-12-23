@@ -24,7 +24,9 @@ SA_JSON = os.environ.get("FIREBASE_SERVICE_ACCOUNT", "")
 LOOP = os.environ.get("PUSH_LOOP") == "1"
 INTERVAL = float(os.environ.get("PUSH_INTERVAL", "10"))
 LOOP_SECONDS = float(os.environ.get("PUSH_LOOP_SECONDS", str(5.5 * 3600)))
-TOKEN_CACHE_SECONDS = 300
+TOKEN_CACHE_SECONDS = 60
+TOKEN_EMPTY_RETRY_SECONDS = 15
+MAX_EVENT_AGE_MS = 24 * 3600 * 1000
 
 creds = None
 PROJECT = "kvartira-34"
@@ -176,6 +178,18 @@ def check_once(watermark, tokens):
     events.sort()
     if not events:
         return watermark
+    if not tokens:
+        # Не просуваємо watermark: події дочекаються реєстрації токена.
+        # Але дуже старі події не спамимо після довгої відсутності токенів.
+        cutoff = int(time.time() * 1000) - MAX_EVENT_AGE_MS
+        fresh = [e for e in events if e[0] > cutoff]
+        if not fresh:
+            new_wm = max(e[0] for e in events)
+            save_watermark(new_wm)
+            print(f"no tokens; dropped {len(events)} stale events, watermark -> {new_wm}", flush=True)
+            return new_wm
+        print(f"{len(fresh)} new events waiting for FCM tokens", flush=True)
+        return min(e[0] for e in fresh) - 1
     print(f"{len(events)} new events since {watermark}", flush=True)
     sent = 0
     for ts, section, title, body, author in events:
@@ -225,10 +239,12 @@ def main():
     while time.monotonic() < deadline:
         started = time.monotonic()
         try:
-            if started - tokens_at >= TOKEN_CACHE_SECONDS:
+            cache_for = TOKEN_CACHE_SECONDS if tokens else TOKEN_EMPTY_RETRY_SECONDS
+            if started - tokens_at >= cache_for:
                 fresh = load_tokens()
-                if fresh:
-                    tokens = fresh
+                if fresh != tokens:
+                    print(f"FCM tokens registered: {len(fresh)}", flush=True)
+                tokens = fresh
                 tokens_at = started
             watermark = check_once(watermark, tokens)
         except Exception as e:  # жодна помилка не валить цикл
