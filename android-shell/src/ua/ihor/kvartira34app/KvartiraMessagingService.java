@@ -12,7 +12,7 @@ import com.google.firebase.messaging.FirebaseMessagingService;
 import com.google.firebase.messaging.RemoteMessage;
 
 public class KvartiraMessagingService extends FirebaseMessagingService {
-    private static final String CHANNEL = "kvartira34_events_novib";
+    private static final String CHANNEL = "kvartira34_events_novib2";
 
     @Override public void onNewToken(String token) {
         getSharedPreferences("kvartira34", MODE_PRIVATE).edit()

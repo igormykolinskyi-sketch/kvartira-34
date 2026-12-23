@@ -1,1 +1,1 @@
-{"version": "2.8", "versionCode": 19, "notes": "Push повністю без вібрації: дозвіл на вібрацію прибрано з програми", "apkUrl": "https://github.com/igormykolinskyi-sketch/kvartira-34/releases/download/v2.8/kvartira34-app-v2.8-debug.apk"}
+{"version": "2.9", "versionCode": 20, "notes": "Push без вібрації: новий канал сповіщень kvartira34_events_novib2, старі канали видаляються", "apkUrl": "https://github.com/igormykolinskyi-sketch/kvartira-34/releases/download/v2.9/kvartira34-app-v2.9-debug.apk"}

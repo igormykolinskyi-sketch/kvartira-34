@@ -103,13 +103,17 @@ public class MainActivity extends Activity {
         }
     }
 
-    private static final String NOTIFY_CHANNEL = "kvartira34_events_novib";
+    private static final String NOTIFY_CHANNEL = "kvartira34_events_novib2";
     private int notifySeq = 3400;
 
     private void ensureNotifyChannel() {
         if (Build.VERSION.SDK_INT < 26) return;
         NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
-        if (nm == null || nm.getNotificationChannel(NOTIFY_CHANNEL) != null) return;
+        if (nm == null) return;
+        // Старі канали могли зберегти вібрацію в системних налаштуваннях — видаляємо.
+        nm.deleteNotificationChannel("kvartira34_events");
+        nm.deleteNotificationChannel("kvartira34_events_novib");
+        if (nm.getNotificationChannel(NOTIFY_CHANNEL) != null) return;
         NotificationChannel ch = new NotificationChannel(
                 NOTIFY_CHANNEL, "Події Квартири 34", NotificationManager.IMPORTANCE_HIGH);
         ch.setDescription("Нові повідомлення, покупки, задачі та коментарі");
