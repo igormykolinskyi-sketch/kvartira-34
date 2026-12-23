@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Квартира 34 — перегляд на телефоні</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: Inter, system-ui, -apple-system, sans-serif;
+    background: radial-gradient(900px 600px at 50% 20%, #1a1230 0%, #0c0c11 60%);
+    color: #9a9aad;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    min-height: 100vh;
+    padding: 24px 12px;
+    overflow: hidden;
+  }
+  .hint { font-size: 13px; letter-spacing: .04em; text-align: center; }
+  .hint b { color: #cdbcfd; font-weight: 600; }
+
+  /* Масштаб під вікно браузера */
+  .stage {
+    --w: 390px;
+    --h: 844px;
+    --scale: min(1, calc((100vh - 110px) / 884), calc((100vw - 40px) / 430));
+    width: calc(var(--w) * var(--scale));
+    height: calc(var(--h) * var(--scale));
+    position: relative;
+    flex: none;
+  }
+  .phone {
+    position: absolute;
+    top: 0; left: 0;
+    width: var(--w);
+    height: var(--h);
+    transform: scale(var(--scale));
+    transform-origin: top left;
+    background: #000;
+    border-radius: 54px;
+    padding: 11px;
+    box-shadow:
+      0 0 0 2px #2a2a35,
+      0 0 0 5px #101016,
+      0 30px 80px rgba(0,0,0,.75),
+      0 0 90px rgba(167,139,250,.18);
+  }
+  .screen {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    border-radius: 44px;
+    overflow: hidden;
+    background: #0c0c11;
+  }
+  .screen iframe {
+    width: 100%;
+    height: 100%;
+    border: 0;
+    display: block;
+  }
+  /* Чубчик / камера */
+  .notch {
+    position: absolute;
+    top: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 112px;
+    height: 28px;
+    background: #000;
+    border-radius: 999px;
+    z-index: 3;
+    pointer-events: none;
+  }
+  .notch::after {
+    content: "";
+    position: absolute;
+    right: 18px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #3b4a6b 0%, #0a0f1e 70%);
+    box-shadow: inset 0 0 2px rgba(255,255,255,.35);
+  }
+  /* Бічні кнопки */
+  .btn {
+    position: absolute;
+    right: -3px;
+    width: 3px;
+    border-radius: 2px;
+    background: #2a2a35;
+  }
+  .btn-power { top: 210px; height: 92px; }
+  .btn-vol-up { left: -3px; right: auto; top: 175px; height: 58px; }
+  .btn-vol-down { left: -3px; right: auto; top: 242px; height: 58px; }
+  .btn-silent { left: -3px; right: auto; top: 128px; height: 32px; }
+</style>
+</head>
+<body>
+  <div class="hint"><b>Квартира 34</b> — як виглядатиме на телефоні</div>
+  <div class="stage">
+    <div class="phone">
+      <span class="btn btn-silent"></span>
+      <span class="btn btn-vol-up"></span>
+      <span class="btn btn-vol-down"></span>
+      <span class="btn btn-power"></span>
+      <div class="screen">
+        <div class="notch"></div>
+        <iframe src="index.html" title="Квартира 34"></iframe>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
