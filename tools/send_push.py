@@ -202,8 +202,7 @@ def check_once(watermark, tokens):
                 "data": {"title": title, "body": body, "section": section},
                 "android": {"priority": "HIGH",
                             "notification": {"channel_id": "kvartira34_events_novib",
-                                             "sound": "default",
-                                             "default_vibrate_timings": False, "vibrate_timings": []}},
+                                             "sound": "default"}},
             }}
             if req(FCM, "POST", msg):
                 sent += 1

@@ -114,7 +114,6 @@ public class MainActivity extends Activity {
                 NOTIFY_CHANNEL, "Події Квартири 34", NotificationManager.IMPORTANCE_HIGH);
         ch.setDescription("Нові повідомлення, покупки, задачі та коментарі");
         ch.enableVibration(false);
-        ch.setVibrationPattern(new long[]{0});
         ch.setSound(RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION),
                 new AudioAttributes.Builder()
                         .setUsage(AudioAttributes.USAGE_NOTIFICATION)
