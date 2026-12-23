@@ -201,7 +201,7 @@ def check_once(watermark, tokens):
                 "notification": {"title": title, "body": body},
                 "data": {"title": title, "body": body, "section": section},
                 "android": {"priority": "HIGH",
-                            "notification": {"channel_id": "kvartira34_events",
+                            "notification": {"channel_id": "kvartira34_events_novib",
                                              "sound": "default",
                                              "default_vibrate_timings": False, "vibrate_timings": []}},
             }}

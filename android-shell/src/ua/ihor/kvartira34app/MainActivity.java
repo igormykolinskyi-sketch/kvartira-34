@@ -103,7 +103,7 @@ public class MainActivity extends Activity {
         }
     }
 
-    private static final String NOTIFY_CHANNEL = "kvartira34_events";
+    private static final String NOTIFY_CHANNEL = "kvartira34_events_novib";
     private int notifySeq = 3400;
 
     private void ensureNotifyChannel() {
@@ -113,8 +113,8 @@ public class MainActivity extends Activity {
         NotificationChannel ch = new NotificationChannel(
                 NOTIFY_CHANNEL, "Події Квартири 34", NotificationManager.IMPORTANCE_HIGH);
         ch.setDescription("Нові повідомлення, покупки, задачі та коментарі");
-        ch.enableVibration(true);
-        ch.setVibrationPattern(new long[]{0, 80, 40, 80});
+        ch.enableVibration(false);
+        ch.setVibrationPattern(new long[]{0});
         ch.setSound(RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION),
                 new AudioAttributes.Builder()
                         .setUsage(AudioAttributes.USAGE_NOTIFICATION)
@@ -140,7 +140,7 @@ public class MainActivity extends Activity {
                 b = new Notification.Builder(this, NOTIFY_CHANNEL);
             } else {
                 b = new Notification.Builder(this)
-                        .setDefaults(Notification.DEFAULT_SOUND | Notification.DEFAULT_VIBRATE)
+                        .setDefaults(Notification.DEFAULT_SOUND)
                         .setPriority(Notification.PRIORITY_HIGH);
             }
             Notification n = b

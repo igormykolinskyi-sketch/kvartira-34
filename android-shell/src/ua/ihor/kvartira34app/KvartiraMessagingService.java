@@ -12,7 +12,7 @@ import com.google.firebase.messaging.FirebaseMessagingService;
 import com.google.firebase.messaging.RemoteMessage;
 
 public class KvartiraMessagingService extends FirebaseMessagingService {
-    private static final String CHANNEL = "kvartira34_events";
+    private static final String CHANNEL = "kvartira34_events_novib";
 
     @Override public void onNewToken(String token) {
         getSharedPreferences("kvartira34", MODE_PRIVATE).edit()
@@ -34,8 +34,8 @@ public class KvartiraMessagingService extends FirebaseMessagingService {
         if (Build.VERSION.SDK_INT >= 26 && nm.getNotificationChannel(CHANNEL) == null) {
             NotificationChannel ch = new NotificationChannel(CHANNEL,
                     "Події Квартири 34", NotificationManager.IMPORTANCE_HIGH);
-            ch.enableVibration(true);
-            ch.setVibrationPattern(new long[]{0, 80, 40, 80});
+            ch.enableVibration(false);
+            ch.setVibrationPattern(new long[]{0});
             ch.setSound(RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION),
                     new AudioAttributes.Builder()
                             .setUsage(AudioAttributes.USAGE_NOTIFICATION)
@@ -50,7 +50,7 @@ public class KvartiraMessagingService extends FirebaseMessagingService {
         Notification.Builder b = Build.VERSION.SDK_INT >= 26
                 ? new Notification.Builder(this, CHANNEL)
                 : new Notification.Builder(this)
-                        .setDefaults(Notification.DEFAULT_SOUND | Notification.DEFAULT_VIBRATE)
+                        .setDefaults(Notification.DEFAULT_SOUND)
                         .setPriority(Notification.PRIORITY_HIGH);
         nm.notify((int) (System.currentTimeMillis() % 100000), b
                 .setSmallIcon(icon != 0 ? icon : android.R.drawable.ic_dialog_info)
