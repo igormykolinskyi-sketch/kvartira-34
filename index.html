@@ -360,8 +360,9 @@ figcaption span{flex:1;min-width:0;overflow-wrap:anywhere}
   font-size:14px;line-height:1.5}
 .whatsnew-list li::before{content:"+";flex:none;color:var(--accent-soft);font-weight:700;margin-top:-1px}
 .whatsnew-list b{color:var(--ink);font-weight:600}
-.whatsnew-foot{margin-top:22px;padding-top:16px;border-top:1px solid var(--line);
-  display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.home-status{display:flex;flex-wrap:wrap;gap:8px;align-items:center;
+  justify-content:center;margin:2px 0 14px;opacity:.92}
+.home-status .sync-status,.home-status .notify-toggle{background:rgba(21,21,29,.72)}
 .whatsnew-window .btn.main{width:100%;margin-top:20px;border-radius:14px}
 /* анімований фон: зірки, зорепад, світлові плями */
 .sky{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;
@@ -480,6 +481,10 @@ body[data-tab="home"] .sky{opacity:1}
         <span class="important-count" id="important-count"></span>
       </div>
       <div id="important-list"></div>
+    </div>
+    <div class="home-status">
+      <span class="sync-status" id="sync-status" role="status"><span class="dot"></span><span id="sync-status-text">Синхронізація: увійди</span></span>
+      <button class="notify-toggle" type="button" id="notify-toggle" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 9a6 6 0 1 0-12 0c0 6-2.5 7-2.5 7h17S18 15 18 9Z"/><path d="M10 20a2.2 2.2 0 0 0 4 0"/></svg><span id="notify-toggle-text">Сповіщення: увімк.</span></button>
     </div>
   </section>
 
@@ -619,10 +624,6 @@ body[data-tab="home"] .sky{opacity:1}
           <li><span><b>Автооновлення</b> — нові версії прилітають самі, без перевстановлення програми.</span></li>
         </ul>
       </article>
-    </div>
-    <div class="whatsnew-foot">
-      <span class="sync-status" id="sync-status" role="status"><span class="dot"></span><span id="sync-status-text">Синхронізація: увійди</span></span>
-      <button class="notify-toggle" type="button" id="notify-toggle" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 9a6 6 0 1 0-12 0c0 6-2.5 7-2.5 7h17S18 15 18 9Z"/><path d="M10 20a2.2 2.2 0 0 0 4 0"/></svg><span id="notify-toggle-text">Сповіщення: увімк.</span></button>
     </div>
     <button class="btn main" type="button" id="whatsnew-close">Закрити</button>
   </div>
