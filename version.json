@@ -1,1 +1,1 @@
-{"version": "2.5", "versionCode": 16, "notes": "Камера в чаті: кнопка «Камера» відкриває камеру телефона, «Галерея» — вибір фото, панель емодзі поверх меню", "apkUrl": "https://github.com/igormykolinskyi-sketch/kvartira-34/releases/download/v2.5/kvartira34-app-v2.5-debug.apk"}
+{"version": "2.6", "versionCode": 17, "notes": "Push без вібрації: новий канал сповіщень kvartira34_events_novib, вібрацію вимкнено", "apkUrl": "https://github.com/igormykolinskyi-sketch/kvartira-34/releases/download/v2.6/kvartira34-app-v2.6-debug.apk"}
