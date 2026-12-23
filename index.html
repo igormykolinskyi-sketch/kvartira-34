@@ -758,6 +758,17 @@ $("#notify-toggle").addEventListener("click",function(){
   try{ localStorage.setItem(NOTIFY_KEY, JSON.stringify({enabled:notifyOn})); }catch(e){}
   renderNotifyToggle();
 
+  if(notifyOn){
+    ensureAudio(); notifySound();
+    if(navigator.vibrate) navigator.vibrate(60);
+    if(window.Notification && Notification.permission==="default"){
+      try{ Notification.requestPermission(); }catch(e){}
+    }
+    toast("Сповіщення увімкнено");
+  }else{
+    toast("Сповіщення вимкнено");
+  }
+});
 /* вікно «Що нового» */
 (function(){
   var overlay=$("#whatsnew-overlay");
@@ -770,17 +781,6 @@ $("#notify-toggle").addEventListener("click",function(){
     if(e.key==="Escape" && overlay.classList.contains("show")) close();
   });
 })();
-  if(notifyOn){
-    ensureAudio(); notifySound();
-    if(navigator.vibrate) navigator.vibrate(60);
-    if(window.Notification && Notification.permission==="default"){
-      try{ Notification.requestPermission(); }catch(e){}
-    }
-    toast("Сповіщення увімкнено");
-  }else{
-    toast("Сповіщення вимкнено");
-  }
-});
 renderNotifyToggle();
 var NOTIFY_ICONS = {
   chat:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 4.5H4a1 1 0 0 0-1 1V17l4.2-3.2H20a1 1 0 0 0 1-1V5.5a1 1 0 0 0-1-1Z"/></svg>',
