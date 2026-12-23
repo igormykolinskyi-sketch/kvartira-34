@@ -184,20 +184,29 @@ ul.list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 /* gallery */
 .add-photo{width:100%;border-radius:16px;padding:17px;font-size:17px;font-weight:700}
 .add-photo.over{filter:brightness(1.12);outline:2px dashed rgba(255,255,255,.65);outline-offset:-6px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:14px}
-figure{margin:0;background:var(--card2);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
-figure img{width:100%;height:150px;object-fit:cover;display:block;cursor:zoom-in}
-figcaption{padding:10px 12px;font-size:13px;font-weight:500;display:flex;gap:6px;align-items:center}
-figcaption span{flex:1;min-width:0;overflow-wrap:anywhere}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+figure{margin:0;background:var(--card2);border:1px solid var(--line);border-radius:14px;overflow:hidden;aspect-ratio:1}
+figure img{width:100%;height:100%;object-fit:cover;display:block;cursor:zoom-in}
 .lightbox{position:fixed;inset:0;background:rgba(6,6,10,.95);z-index:90;display:none;place-items:center;padding:20px}
 .lightbox.open{display:grid}
-.lightbox img{max-width:100%;max-height:82vh;border-radius:var(--radius);border:1px solid var(--line)}
-.lightbox button{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));right:14px;
-  background:var(--card2);color:var(--ink);border:1px solid var(--line);border-radius:50%;
-  min-width:46px;min-height:46px;font-size:18px}
-.lightbox .cap{color:#fff;font-size:13.5px;text-align:center;margin-top:12px}
-.photo-download:hover{background:rgba(167,139,250,.16)!important;color:var(--accent2)!important}
+.lightbox-content{width:min(100%,720px);display:flex;flex-direction:column;align-items:center}
+.lightbox img{max-width:100%;max-height:calc(100dvh - 130px);object-fit:contain;border-radius:var(--radius);border:1px solid var(--line)}
+.lb-icon{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));right:14px;
+  background:rgba(0,0,0,.55);color:#fff;border:1px solid var(--line);border-radius:50%;
+  width:46px;height:46px;font-size:19px;display:grid;place-items:center;cursor:pointer}
 #lb-download{left:14px;right:auto}
+#lb-delete{width:100%;margin-top:14px;padding:15px;border-radius:14px;background:#1a1a24;
+  border:1px solid rgba(255,120,120,.5);color:#ff9a9a;font-size:16px;font-weight:700;cursor:pointer}
+.photo-delete-confirm{position:fixed;inset:0;z-index:100;display:none;place-items:center;
+  background:rgba(0,0,0,.65);padding:24px}
+.photo-delete-confirm.open{display:grid}
+.photo-delete-card{width:min(100%,420px);box-sizing:border-box;background:#1a1a24;
+  border:1px solid rgba(255,255,255,.12);border-radius:20px;padding:24px;text-align:center;color:#fff}
+.photo-delete-card p{font-size:17px;margin:0 0 20px}
+.photo-delete-actions{display:flex;gap:10px}
+.photo-delete-actions button{flex:1;border:0;border-radius:14px;padding:14px;font-size:16px;font-weight:700;cursor:pointer}
+#photo-delete-yes{background:var(--grad);color:#1b1430}
+#photo-delete-no{background:#23232f;color:#fff}
 
 /* chat */
 .chat-box{display:grid;gap:10px;max-height:52vh;overflow-y:auto;padding:4px 2px;
@@ -573,10 +582,22 @@ body[data-tab="home"] .sky{opacity:1}
 
 </div>
 
-<div class="lightbox" id="lightbox" role="dialog" aria-label="Перегляд фото">
-  <button type="button" id="lb-download" aria-label="Скачати фото" title="Скачати фото">⬇</button>
-  <button type="button" id="lb-close" aria-label="Закрити">✕</button>
-  <div><img id="lb-img" alt=""><div class="cap" id="lb-cap"></div></div>
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Перегляд фото">
+  <button type="button" class="lb-icon" id="lb-download" aria-label="Скачати фото" title="Скачати фото">⬇</button>
+  <button type="button" class="lb-icon" id="lb-close" aria-label="Закрити фото" title="Закрити фото">✕</button>
+  <div class="lightbox-content">
+    <img id="lb-img" alt="">
+    <button type="button" id="lb-delete">Видалити</button>
+  </div>
+</div>
+<div class="photo-delete-confirm" id="photo-delete-confirm" role="alertdialog" aria-modal="true" aria-labelledby="photo-delete-question">
+  <div class="photo-delete-card">
+    <p id="photo-delete-question">Ти дійсно хочеш видалити це фото?</p>
+    <div class="photo-delete-actions">
+      <button type="button" id="photo-delete-yes">Так</button>
+      <button type="button" id="photo-delete-no">Ні</button>
+    </div>
+  </div>
 </div>
 <div class="toast" id="toast" role="status"></div>
 <div class="notify-stack" id="notify-stack" aria-live="polite"></div>
@@ -1083,10 +1104,7 @@ function compressPhoto(dataUrl,done){
 function renderPhotos(){
   $("#photo-empty").style.display = state.photos.length ? "none":"block";
   $("#photo-grid").innerHTML = state.photos.map(function(p){
-    return '<figure><img src="'+esc(p.src)+'" alt="'+esc(p.name)+'" data-photo-open="'+esc(p.id)+'">'
-      +'<figcaption><span>'+esc(p.name)+'<br><small style="color:var(--muted)">'+esc(p.by)+'</small></span>'
-      +'<button type="button" class="icon-btn photo-download" data-photo-download="'+esc(p.id)+'" aria-label="Скачати фото" title="Скачати фото">⬇</button>'
-      +'<button type="button" class="icon-btn" data-photo-del="'+esc(p.id)+'" aria-label="Видалити фото">🗑</button></figcaption></figure>';
+    return '<figure><img src="'+esc(p.src)+'" alt="'+esc(p.name)+'" data-photo-open="'+esc(p.id)+'"></figure>';
   }).join("");
   renderStats();
 }
@@ -1117,26 +1135,48 @@ function downloadPhoto(p){
   if(objectUrl) setTimeout(function(){ URL.revokeObjectURL(objectUrl); },4000);
   toast("Скачую фото «"+base+"»");
 }
+function closeLightbox(){
+  $("#photo-delete-confirm").classList.remove("open");
+  $("#lightbox").classList.remove("open");
+  currentLightboxPhoto=null;
+}
 $("#photo-grid").addEventListener("click",function(e){
-  var download=e.target.closest("[data-photo-download]");
-  if(download){
-    downloadPhoto(state.photos.filter(function(p){return p.id===download.dataset.photoDownload;})[0]);
-    return;
-  }
-  var del=e.target.closest("[data-photo-del]");
-  if(del){ state.photos=state.photos.filter(function(p){return p.id!==del.dataset.photoDel;}); renderPhotos(); return; }
   var img=e.target.closest("[data-photo-open]");
-  if(img){
-    var p=state.photos.filter(function(x){return x.id===img.dataset.photoOpen;})[0];
-    if(p){ currentLightboxPhoto=p; $("#lb-img").src=p.src; $("#lb-img").alt=p.name; $("#lb-cap").textContent=p.name+" · "+p.by;
-           $("#lightbox").classList.add("open"); }
+  if(!img) return;
+  var p=state.photos.filter(function(x){return x.id===img.dataset.photoOpen;})[0];
+  if(p){
+    currentLightboxPhoto=p;
+    $("#lb-img").src=p.src;
+    $("#lb-img").alt=p.name||"Фото";
+    $("#photo-delete-confirm").classList.remove("open");
+    $("#lightbox").classList.add("open");
   }
 });
 $("#lb-download").addEventListener("click",function(){ downloadPhoto(currentLightboxPhoto); });
-$("#lb-close").addEventListener("click",function(){ $("#lightbox").classList.remove("open"); });
-$("#lightbox").addEventListener("click",function(e){ if(e.target===this) this.classList.remove("open"); });
+$("#lb-close").addEventListener("click",closeLightbox);
+$("#lb-delete").addEventListener("click",function(){
+  if(!currentLightboxPhoto) return;
+  $("#photo-delete-confirm").classList.add("open");
+  $("#photo-delete-no").focus();
+});
+$("#photo-delete-no").addEventListener("click",function(){
+  $("#photo-delete-confirm").classList.remove("open");
+});
+$("#photo-delete-yes").addEventListener("click",function(){
+  if(!currentLightboxPhoto){ $("#photo-delete-confirm").classList.remove("open"); return; }
+  var photoId=currentLightboxPhoto.id;
+  state.photos=state.photos.filter(function(p){return p.id!==photoId;});
+  closeLightbox();
+  renderPhotos();
+});
+$("#lightbox").addEventListener("click",function(e){ if(e.target===this) closeLightbox(); });
 document.addEventListener("keydown",function(e){
-  if(e.key==="Escape") $("#lightbox").classList.remove("open");
+  if(e.key!=="Escape") return;
+  if($("#photo-delete-confirm").classList.contains("open")){
+    $("#photo-delete-confirm").classList.remove("open");
+  }else if($("#lightbox").classList.contains("open")){
+    closeLightbox();
+  }
 });
 
 /* chat */
