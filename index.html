@@ -918,7 +918,6 @@ $("#notify-toggle").addEventListener("click",function(){
 
   if(notifyOn){
     ensureAudio(); notifySound();
-    if(navigator.vibrate) navigator.vibrate(60);
     if(window.Notification && Notification.permission==="default"){
       try{ Notification.requestPermission(); }catch(e){}
     }
@@ -965,7 +964,6 @@ function showNotify(title, body, tab){
     if(card.parentNode) card.parentNode.removeChild(card);
   }
   notifySound();
-  if(navigator.vibrate) navigator.vibrate([80,40,80]);
 }
 window.kv34Notify = showNotify;
 function avatarClass(name){ return name==="Даніл" ? "danil" : "igor"; }

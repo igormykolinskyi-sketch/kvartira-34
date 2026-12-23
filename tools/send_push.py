@@ -203,7 +203,7 @@ def check_once(watermark, tokens):
                 "android": {"priority": "HIGH",
                             "notification": {"channel_id": "kvartira34_events",
                                              "sound": "default",
-                                             "default_vibrate_timings": True}},
+                                             "default_vibrate_timings": False, "vibrate_timings": []}},
             }}
             if req(FCM, "POST", msg):
                 sent += 1
