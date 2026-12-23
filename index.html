@@ -299,6 +299,18 @@ figcaption span{flex:1;min-width:0;overflow-wrap:anywhere}
 .auth-hint{font-family:var(--mono);font-size:11px;letter-spacing:.06em;color:var(--muted);margin:16px 0 0;line-height:1.6}
 .auth-loading{color:#c6cdf5;font-weight:700;margin:22px 0 6px}
 .btn[disabled]{opacity:.55;cursor:wait}
+
+/* sync status */
+.sync-status{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:11.5px;
+  letter-spacing:.06em;text-transform:uppercase;color:var(--muted);background:rgba(3,4,12,.75);
+  border:1px solid var(--line);clip-path:var(--cut-sm);padding:8px 14px}
+.sync-status .dot{width:9px;height:9px;border-radius:50%;background:var(--muted);flex:none}
+.sync-status.online{color:var(--green);border-color:rgba(5,255,161,.55)}
+.sync-status.online .dot{background:var(--green);box-shadow:0 0 9px var(--green)}
+.sync-status.syncing{color:var(--yellow);border-color:rgba(252,238,10,.55)}
+.sync-status.syncing .dot{background:var(--yellow);box-shadow:0 0 9px var(--yellow);animation:blink 1s steps(1) infinite}
+.sync-status.offline{color:#ff8296;border-color:rgba(255,56,96,.6)}
+.sync-status.offline .dot{background:var(--danger);box-shadow:0 0 9px var(--danger)}
 </style>
 </head>
 <body>
@@ -318,6 +330,7 @@ figcaption span{flex:1;min-width:0;overflow-wrap:anywhere}
         <span><span class="uname" id="user-name"></span><br><span class="uemail" id="user-email"></span></span>
         <button class="btn ghost small" type="button" id="logout-btn">Вийти</button>
       </div>
+      <span class="sync-status" id="sync-status" role="status"><span class="dot"></span><span id="sync-status-text">Синхронізація: увійди</span></span>
     </div>
     <div class="stats">
       <div class="stat"><b id="st-shop">0</b><small>купити лишилось</small></div>
@@ -403,7 +416,7 @@ figcaption span{flex:1;min-width:0;overflow-wrap:anywhere}
   <section class="panel" id="panel-chat">
     <div class="card">
       <h2>Чат</h2>
-      <p class="sub">Повідомлення підписуються тим, хто обраний угорі: Ігор чи Даніл.</p>
+      <p class="sub">Повідомлення підписуються твоїм імʼям і одразу зʼявляються в інших користувачів.</p>
       <div class="chat-box" id="chat-box"></div>
       <div class="empty" id="chat-empty"><span class="big">👋</span>Напиши перше повідомлення.</div>
       <form class="chat-form" id="chat-form">
@@ -415,7 +428,7 @@ figcaption span{flex:1;min-width:0;overflow-wrap:anywhere}
 
   <div class="card">
     <div class="tools">
-      <p class="note">Ця HTML-версія зберігає дані на цьому пристрої — вони лишаться після закриття файлу. Між телефонами вона не синхронізується; для переносу даних є експорт/імпорт.</p>
+      <p class="note">Дані синхронізуються між користувачами в реальному часі, коли ти залогінений і є інтернет. Без інтернету програма працює з даними на пристрої і синхронізується, коли звʼязок повернеться. Експорт/імпорт — для резервної копії.</p>
       <button class="btn ghost small" type="button" id="export">⬇ Експорт</button>
       <button class="btn ghost small" type="button" id="import-btn">⬆ Імпорт</button>
       <input type="file" id="import-file" accept="application/json,.json" hidden>
@@ -485,10 +498,12 @@ var me = "Ігор";
 var state = { shop:[], tasks:[], photos:[], chat:[] };
 var LS_KEY = "kvartira34-html-v1";
 var lsWarned = false;
+var applyingRemote = false;
 function saveLocal(){
   try{ localStorage.setItem(LS_KEY, JSON.stringify({me:me,state:state})); }
   catch(e){ if(!lsWarned){ lsWarned=true;
     setTimeout(function(){ toast("Сховище пристрою переповнене — нові дані можуть не зберегтися"); },0); } }
+  if(!applyingRemote && window.kv34OnLocalChange) window.kv34OnLocalChange();
 }
 (function loadLocal(){
   try{
@@ -501,7 +516,7 @@ function saveLocal(){
   }catch(e){}
 })();
 var seq = 1;
-function id(){ return Date.now().toString(36) + (seq++); }
+function id(){ return Date.now().toString(36) + (seq++) + Math.random().toString(36).slice(2,7); }
 function $(s){ return document.querySelector(s); }
 function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){
   return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
@@ -686,12 +701,41 @@ function addFiles(files){
   imgs.forEach(function(f){
     var r=new FileReader();
     r.onload=function(){
-      state.photos.unshift({id:id(),src:r.result,name:f.name.replace(/\.[^.]+$/,""),by:me});
-      renderPhotos();
+      compressPhoto(r.result,function(src){
+        if(!src){ toast("Фото «"+f.name+"» завелике навіть після стиснення і не додалося"); return; }
+        state.photos.unshift({id:id(),src:src,name:f.name.replace(/\.[^.]+$/,""),by:me});
+        renderPhotos();
+      });
     };
     r.readAsDataURL(f);
   });
   toast("Додаю фото: "+imgs.length);
+}
+/* Compress photos so each fits a Firestore document (1 MB limit)
+   and syncs fast: max 1280 px, JPEG, target dataURL <= ~260 KB. */
+function compressPhoto(dataUrl,done){
+  var img=new Image();
+  img.onload=function(){
+    var maxDim=1280, quality=0.72, out=null;
+    for(var attempt=0;attempt<8;attempt++){
+      var scale=Math.min(1,maxDim/Math.max(img.width,img.height));
+      var w=Math.max(1,Math.round(img.width*scale));
+      var h=Math.max(1,Math.round(img.height*scale));
+      var canvas=document.createElement("canvas");
+      canvas.width=w; canvas.height=h;
+      var ctx=canvas.getContext("2d");
+      ctx.fillStyle="#ffffff"; ctx.fillRect(0,0,w,h);
+      ctx.drawImage(img,0,0,w,h);
+      out=canvas.toDataURL("image/jpeg",quality);
+      if(out.length<=260000) break;
+      if(quality>0.42) quality-=0.1;
+      else if(maxDim>640) maxDim=Math.round(maxDim*0.75);
+      else break;
+    }
+    done(out && out.length<=700000 ? out : null);
+  };
+  img.onerror=function(){ done(null); };
+  img.src=dataUrl;
 }
 function renderPhotos(){
   $("#photo-empty").style.display = state.photos.length ? "none":"block";
@@ -780,6 +824,43 @@ $("#import-file").addEventListener("change",function(){
 });
 
 function renderAll(){ renderShop(); renderTasks(); renderPhotos(); renderChat(); }
+
+/* Bridge for Firestore sync (separate script below). */
+window.kv34GetState=function(){ return state; };
+window.kv34Toast=toast;
+window.kv34SetSection=function(name,items){
+  var focused=null;
+  if(name==="tasks"){
+    var ae=document.activeElement;
+    if(ae && ae.closest && ae.closest("[data-comment-form]")){
+      focused={taskId:ae.closest("[data-comment-form]").dataset.commentForm,
+               value:ae.value,start:ae.selectionStart,end:ae.selectionEnd};
+    }
+  }
+  var chatNearBottom=false;
+  if(name==="chat"){
+    var box=$("#chat-box");
+    chatNearBottom = box.scrollHeight-box.scrollTop-box.clientHeight < 80;
+  }
+  applyingRemote=true;
+  try{
+    state[name]=items;
+    if(name==="shop") renderShop();
+    else if(name==="tasks") renderTasks();
+    else if(name==="photos") renderPhotos();
+    else if(name==="chat"){ renderChat(); if(chatNearBottom) scrollChat(); }
+  }finally{ applyingRemote=false; }
+  saveLocal();
+  if(focused){
+    var form=document.querySelector('[data-comment-form="'+focused.taskId+'"]');
+    if(form){
+      var input=form.querySelector("input");
+      input.value=focused.value;
+      input.focus();
+      try{ input.setSelectionRange(focused.start,focused.end); }catch(e){}
+    }
+  }
+};
 $("#who-igor").setAttribute("aria-pressed", me==="Ігор" ? "true":"false");
 $("#who-danil").setAttribute("aria-pressed", me==="Даніл" ? "true":"false");
 renderAll();
@@ -854,6 +935,7 @@ checkForUpdate();
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
 (function(){
 "use strict";
@@ -1052,6 +1134,277 @@ document.getElementById("auth-google").addEventListener("click", function(){
 document.getElementById("logout-btn").addEventListener("click", function(){
   auth.signOut().catch(function(){});
 });
+})();
+</script>
+<script>
+(function(){
+"use strict";
+/* Real-time sync between users via Firestore.
+   Model: one document per item —
+     kvartira34/{shop|tasks|chat|photos}/items/{id}
+   plus kvartira34/meta {initialized:true} marking that the cloud
+   was seeded once (so an emptied cloud is not re-seeded from a
+   stale device cache). Per-item documents mean users editing
+   different items never overwrite each other; the same item
+   edited on two devices resolves last-write-wins.
+   Rules needed: read/write on kvartira34/** only if signed in. */
+var statusEl = document.getElementById("sync-status");
+var statusText = document.getElementById("sync-status-text");
+function setStatus(cls,text){
+  if(!statusEl) return;
+  statusEl.className = "sync-status" + (cls ? " "+cls : "");
+  statusText.textContent = text;
+}
+if(typeof firebase === "undefined" || !firebase.firestore || !firebase.apps.length){
+  setStatus("offline","Синхронізація: офлайн");
+  return;
+}
+var db = firebase.firestore();
+try{
+  db.enablePersistence({synchronizeTabs:true}).catch(function(){});
+}catch(e){}
+
+var SECTIONS = { shop:-1, tasks:-1, photos:-1, chat:1 }; /* sort dir by _ord */
+var MAX_PHOTO_SRC = 900000; /* chars of dataURL; doc limit is 1 MB */
+var user = null;
+var unsubs = [];
+var initialReady = false;
+var metaInitialized = false;
+var firstSnap = {};
+var baseline = null;      /* local sections when sync started */
+var lastKnown = {};       /* section -> {id:{json,ord}} last cloud state */
+var pushing = false, pushQueued = false, pushTimer = null;
+var pendingWrites = false, fromCache = true;
+var errorToastShown = false;
+var blockedPhotos = {};   /* id -> json that was too big to sync */
+Object.keys(SECTIONS).forEach(function(name){ lastKnown[name] = {}; });
+
+function clone(v){ return JSON.parse(JSON.stringify(v)); }
+function itemJson(item){ return JSON.stringify(item); }
+function localSection(name){ return window.kv34GetState()[name]; }
+function toast(msg){ if(window.kv34Toast) window.kv34Toast(msg); }
+
+function refreshStatus(){
+  if(!user){ setStatus("","Синхронізація: увійди"); return; }
+  if(!navigator.onLine){ setStatus("offline","Офлайн · дані на пристрої"); return; }
+  if(!initialReady){ setStatus("syncing","Підключення…"); return; }
+  if(pushing || pushTimer || pendingWrites){
+    setStatus("syncing","Синхронізація…"); return;
+  }
+  if(fromCache){ setStatus("syncing","Синхронізація…"); return; }
+  setStatus("online","Онлайн · синхронізовано");
+}
+window.addEventListener("online",function(){ refreshStatus(); schedulePush(); });
+window.addEventListener("offline",refreshStatus);
+
+function colRef(name){
+  return db.collection("kvartira34").doc(name).collection("items");
+}
+function stripMeta(data){
+  var item = {};
+  Object.keys(data).forEach(function(k){
+    if(k.charAt(0) !== "_") item[k] = data[k];
+  });
+  return item;
+}
+function sortItems(name,items,ords){
+  var dir = SECTIONS[name];
+  return items.slice().sort(function(a,b){
+    return dir * ((ords[a.id]||0) - (ords[b.id]||0));
+  });
+}
+
+/* Merge remote items with local changes made since `base`
+   (lastKnown or the start baseline), so a snapshot never wipes
+   a change that has not been pushed yet. */
+function mergeRemote(name,remoteItems,remoteOrds,base){
+  var local = localSection(name);
+  var byId = {}, ords = {};
+  remoteItems.forEach(function(it){
+    byId[it.id] = it; ords[it.id] = remoteOrds[it.id] || 0;
+  });
+  var now = Date.now();
+  local.forEach(function(it,idx){
+    var known = base[it.id];
+    if(!known){
+      byId[it.id] = it; /* added locally, not pushed yet */
+      ords[it.id] = SECTIONS[name] < 0 ? now - idx : now + idx;
+    }else if(known.json !== itemJson(it)){
+      byId[it.id] = it; /* changed locally: local wins */
+      ords[it.id] = known.ord;
+    }
+  });
+  Object.keys(base).forEach(function(id){
+    if(!local.some(function(it){ return it.id === id; })) delete byId[id];
+  });
+  var items = Object.keys(byId).map(function(id){ return byId[id]; });
+  return { items: sortItems(name,items,ords), ords: ords };
+}
+
+function applySection(name,items){
+  if(itemJson(localSection(name)) === itemJson(items)) return;
+  window.kv34SetSection(name,items);
+}
+
+function onSnapshot(name,snap){
+  pendingWrites = snap.metadata.hasPendingWrites;
+  fromCache = snap.metadata.fromCache;
+  var remoteItems = [], remoteOrds = {}, remoteKnown = {};
+  snap.forEach(function(doc){
+    var data = doc.data();
+    var item = stripMeta(data);
+    item.id = doc.id;
+    remoteItems.push(item);
+    remoteOrds[doc.id] = data._ord || 0;
+    remoteKnown[doc.id] = { json:itemJson(item), ord:data._ord || 0 };
+  });
+  var isFirst = !firstSnap[name];
+  firstSnap[name] = true;
+
+  if(isFirst && !metaInitialized && remoteItems.length === 0 &&
+     localSection(name).length > 0){
+    /* First ever launch with local data and an empty cloud:
+       seed the cloud from this device. */
+    lastKnown[name] = {};
+    schedulePush();
+  }else if(isFirst){
+    /* Cloud is the source of truth; keep only edits made
+       while the first snapshot was loading. */
+    var merged = mergeRemote(name,remoteItems,remoteOrds,baseline[name]);
+    lastKnown[name] = remoteKnown;
+    applySection(name,merged.items);
+    schedulePush();
+  }else{
+    var merged2 = mergeRemote(name,remoteItems,remoteOrds,lastKnown[name]);
+    lastKnown[name] = remoteKnown;
+    applySection(name,merged2.items);
+    schedulePush();
+  }
+  if(Object.keys(firstSnap).length === Object.keys(SECTIONS).length){
+    if(!initialReady){ initialReady = true; schedulePush(); }
+  }
+  refreshStatus();
+}
+
+function onSyncError(err){
+  setStatus("offline","Синхронізація: помилка доступу");
+  if(!errorToastShown){
+    errorToastShown = true;
+    toast(err && err.code === "permission-denied"
+      ? "Немає доступу до синхронізації. Перевір правила Firestore для kvartira34."
+      : "Помилка синхронізації. Дані лишаються на пристрої.");
+  }
+}
+
+function schedulePush(){
+  if(!user || !initialReady){ refreshStatus(); return; }
+  if(pushTimer) clearTimeout(pushTimer);
+  pushTimer = setTimeout(function(){ pushTimer = null; push(); },300);
+  refreshStatus();
+}
+window.kv34OnLocalChange = schedulePush;
+
+function push(){
+  if(!user || !initialReady) return;
+  if(pushing){ pushQueued = true; return; }
+  var batch = db.batch();
+  var ops = 0;
+  var pushed = {}; /* section -> {id:{json,ord}} after this push */
+  Object.keys(SECTIONS).forEach(function(name){
+    pushed[name] = {};
+    var local = localSection(name);
+    var seen = {};
+    local.forEach(function(it,idx){
+      seen[it.id] = true;
+      var json = itemJson(it);
+      var known = lastKnown[name][it.id];
+      if(known && known.json === json){
+        pushed[name][it.id] = known;
+        return;
+      }
+      if(name === "photos" && it.src && it.src.length > MAX_PHOTO_SRC){
+        if(blockedPhotos[it.id] !== json){
+          blockedPhotos[it.id] = json;
+          toast("Фото «"+(it.name||"без назви")+"» завелике для синхронізації (ліміт 1 МБ) — воно лишиться тільки на цьому пристрої.");
+        }
+        if(known) pushed[name][it.id] = known;
+        return;
+      }
+      var ord = known ? known.ord
+        : (SECTIONS[name] < 0 ? Date.now() - idx : Date.now() + idx);
+      var data = clone(it);
+      delete data.id;
+      data._ord = ord;
+      data._updatedAt = Date.now();
+      data._updatedBy = user.uid;
+      batch.set(colRef(name).doc(it.id),data);
+      ops++;
+      pushed[name][it.id] = { json:json, ord:ord };
+    });
+    Object.keys(lastKnown[name]).forEach(function(id){
+      if(!seen[id]){ batch.delete(colRef(name).doc(id)); ops++; }
+    });
+  });
+  if(!metaInitialized){
+    batch.set(db.collection("kvartira34").doc("meta"),
+      { initialized:true, _updatedAt:Date.now(), _updatedBy:user.uid },
+      { merge:true });
+    ops++;
+  }
+  if(!ops){ refreshStatus(); return; }
+  pushing = true;
+  refreshStatus();
+  batch.commit().then(function(){
+    metaInitialized = true;
+    Object.keys(pushed).forEach(function(name){ lastKnown[name] = pushed[name]; });
+  }).catch(onSyncError).then(function(){
+    pushing = false;
+    refreshStatus();
+    if(pushQueued){ pushQueued = false; schedulePush(); }
+  });
+}
+
+function startSync(u){
+  stopSync();
+  user = u;
+  initialReady = false;
+  firstSnap = {};
+  errorToastShown = false;
+  baseline = {};
+  Object.keys(SECTIONS).forEach(function(name){
+    lastKnown[name] = {};
+    baseline[name] = {};
+    localSection(name).forEach(function(it){
+      baseline[name][it.id] = { json:itemJson(it), ord:0 };
+    });
+  });
+  refreshStatus();
+  db.collection("kvartira34").doc("meta").get()
+    .then(function(doc){
+      metaInitialized = doc.exists && !!(doc.data() && doc.data().initialized);
+    })
+    .catch(function(){ metaInitialized = false; })
+    .then(function(){
+      if(!user) return;
+      Object.keys(SECTIONS).forEach(function(name){
+        unsubs.push(colRef(name).onSnapshot(
+          function(snap){ onSnapshot(name,snap); }, onSyncError));
+      });
+    });
+}
+function stopSync(){
+  unsubs.forEach(function(un){ try{ un(); }catch(e){} });
+  unsubs = [];
+  user = null;
+  initialReady = false;
+  refreshStatus();
+}
+
+firebase.auth().onAuthStateChanged(function(u){
+  if(u) startSync(u);
+  else stopSync();
+});
+refreshStatus();
 })();
 </script>
 </body>
