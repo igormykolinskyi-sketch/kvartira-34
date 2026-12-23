@@ -196,6 +196,8 @@ figcaption span{flex:1;min-width:0;overflow-wrap:anywhere}
   background:var(--card2);color:var(--ink);border:1px solid var(--line);border-radius:50%;
   min-width:46px;min-height:46px;font-size:18px}
 .lightbox .cap{color:#fff;font-size:13.5px;text-align:center;margin-top:12px}
+.photo-download:hover{background:rgba(167,139,250,.16)!important;color:var(--accent2)!important}
+#lb-download{left:14px;right:auto}
 
 /* chat */
 .chat-box{display:grid;gap:10px;max-height:52vh;overflow-y:auto;padding:4px 2px;
@@ -572,6 +574,7 @@ body[data-tab="home"] .sky{opacity:1}
 </div>
 
 <div class="lightbox" id="lightbox" role="dialog" aria-label="Перегляд фото">
+  <button type="button" id="lb-download" aria-label="Скачати фото" title="Скачати фото">⬇</button>
   <button type="button" id="lb-close" aria-label="Закрити">✕</button>
   <div><img id="lb-img" alt=""><div class="cap" id="lb-cap"></div></div>
 </div>
@@ -1082,20 +1085,54 @@ function renderPhotos(){
   $("#photo-grid").innerHTML = state.photos.map(function(p){
     return '<figure><img src="'+esc(p.src)+'" alt="'+esc(p.name)+'" data-photo-open="'+esc(p.id)+'">'
       +'<figcaption><span>'+esc(p.name)+'<br><small style="color:var(--muted)">'+esc(p.by)+'</small></span>'
+      +'<button type="button" class="icon-btn photo-download" data-photo-download="'+esc(p.id)+'" aria-label="Скачати фото" title="Скачати фото">⬇</button>'
       +'<button type="button" class="icon-btn" data-photo-del="'+esc(p.id)+'" aria-label="Видалити фото">🗑</button></figcaption></figure>';
   }).join("");
   renderStats();
 }
+var currentLightboxPhoto=null;
+function downloadPhoto(p){
+  if(!p || !p.src) return;
+  var mime=(p.src.match(/^data:([^;,]+)/)||[])[1]||"image/jpeg";
+  var ext={"image/jpeg":"jpg","image/png":"png","image/webp":"webp","image/gif":"gif","image/avif":"avif"}[mime]||"jpg";
+  var base=String(p.name||"").replace(/[\\/:*?"<>|\u0000-\u001f]/g," ").replace(/\s+/g," ").trim().replace(/[. ]+$/,"");
+  if(!base) base="kvartira34-photo";
+  var a=document.createElement("a");
+  a.download=base+"."+ext;
+  a.style.display="none";
+  var objectUrl=null;
+  try{
+    var comma=p.src.indexOf(",");
+    if(p.src.indexOf("data:")===0 && comma>0){
+      var binary=atob(p.src.slice(comma+1));
+      var bytes=new Uint8Array(binary.length);
+      for(var i=0;i<binary.length;i++) bytes[i]=binary.charCodeAt(i);
+      objectUrl=URL.createObjectURL(new Blob([bytes],{type:mime}));
+      a.href=objectUrl;
+    }else a.href=p.src;
+  }catch(err){ a.href=p.src; }
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  if(objectUrl) setTimeout(function(){ URL.revokeObjectURL(objectUrl); },4000);
+  toast("Скачую фото «"+base+"»");
+}
 $("#photo-grid").addEventListener("click",function(e){
+  var download=e.target.closest("[data-photo-download]");
+  if(download){
+    downloadPhoto(state.photos.filter(function(p){return p.id===download.dataset.photoDownload;})[0]);
+    return;
+  }
   var del=e.target.closest("[data-photo-del]");
   if(del){ state.photos=state.photos.filter(function(p){return p.id!==del.dataset.photoDel;}); renderPhotos(); return; }
   var img=e.target.closest("[data-photo-open]");
   if(img){
     var p=state.photos.filter(function(x){return x.id===img.dataset.photoOpen;})[0];
-    if(p){ $("#lb-img").src=p.src; $("#lb-img").alt=p.name; $("#lb-cap").textContent=p.name+" · "+p.by;
+    if(p){ currentLightboxPhoto=p; $("#lb-img").src=p.src; $("#lb-img").alt=p.name; $("#lb-cap").textContent=p.name+" · "+p.by;
            $("#lightbox").classList.add("open"); }
   }
 });
+$("#lb-download").addEventListener("click",function(){ downloadPhoto(currentLightboxPhoto); });
 $("#lb-close").addEventListener("click",function(){ $("#lightbox").classList.remove("open"); });
 $("#lightbox").addEventListener("click",function(e){ if(e.target===this) this.classList.remove("open"); });
 document.addEventListener("keydown",function(e){
