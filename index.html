@@ -146,6 +146,8 @@ ul.list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .shop-item input[type=checkbox]{width:22px;height:22px;accent-color:var(--accent);flex:none;margin:0}
 .shop-item .name{font-weight:600;overflow-wrap:anywhere}
 .shop-item .meta{color:var(--muted);font-size:13px}
+.shop-item .comment{color:var(--accent-soft);font-size:13px;overflow-wrap:anywhere}
+.imp-comment{display:block;color:var(--accent-soft);font-size:12.5px;overflow-wrap:anywhere}
 .shop-item.done{opacity:.5}
 .shop-item.done .name{text-decoration:line-through;color:var(--muted)}
 .icon-btn{border:0;background:transparent;font-size:17px;min-width:40px;min-height:40px;border-radius:10px;color:var(--muted)}
@@ -501,6 +503,9 @@ body[data-tab="home"] .sky{opacity:1}
           <input type="text" id="shop-name" class="grow" placeholder="Що купити?" autocomplete="off" maxlength="80">
           <input type="text" id="shop-qty" placeholder="К-сть" style="width:92px" autocomplete="off" maxlength="20">
           <button class="btn" type="submit">Додати</button>
+        </div>
+        <div class="row" style="margin-top:8px">
+          <input type="text" id="shop-comment" class="grow" placeholder="Коментар до покупки (необовʼязково)" autocomplete="off" maxlength="200">
         </div>
       </form>
       <div class="chips" id="shop-chips" aria-label="Швидке додавання"></div>
@@ -865,7 +870,7 @@ function renderImportant(){
   var box=$("#important-list"); if(!box) return;
   var rows=[];
   state.shop.forEach(function(i){
-    if(i.important && !i.done) rows.push({tab:"shop",title:i.name,
+    if(i.important && !i.done) rows.push({tab:"shop",title:i.name,comment:i.comment||"",
       meta:"Важлива покупка"+(i.qty?" · "+i.qty:"")+" · додав(ла) "+(i.by||"")});
   });
   state.tasks.forEach(function(t){
@@ -878,7 +883,8 @@ function renderImportant(){
     return '<button type="button" class="imp-row" data-imp-go="'+r.tab+'">'
       +'<span class="imp-ico">'+IMP_ICONS[r.tab]+'</span>'
       +'<span class="imp-main"><span class="imp-title">'+esc(r.title)+'</span>'
-      +'<span class="imp-meta">'+esc(r.meta)+'</span></span>'
+      +'<span class="imp-meta">'+esc(r.meta)+'</span>'
+      +(r.comment?'<span class="imp-comment">💬 '+esc(r.comment)+'</span>':"")+'</span>'
       +'<span class="imp-star" aria-hidden="true">★</span></button>';
   }).join("")
   : '<p class="important-empty">Важливих подій поки немає. Познач покупку чи задачу зірочкою ★ — і вона зʼявиться тут.</p>';
@@ -897,15 +903,15 @@ $("#shop-chips").addEventListener("click",function(e){
   var b=e.target.closest("[data-add]"); if(!b) return;
   addShop(b.dataset.add,"");
 });
-function addShop(name,qty){
+function addShop(name,qty,comment){
   name=(name||"").trim(); if(!name) return;
-  state.shop.unshift({id:id(),name:name,qty:(qty||"").trim(),done:false,by:me});
+  state.shop.unshift({id:id(),name:name,qty:(qty||"").trim(),comment:(comment||"").trim(),done:false,by:me});
   renderShop();
 }
 $("#shop-form").addEventListener("submit",function(e){
   e.preventDefault();
-  addShop($("#shop-name").value,$("#shop-qty").value);
-  $("#shop-name").value=""; $("#shop-qty").value=""; $("#shop-name").focus();
+  addShop($("#shop-name").value,$("#shop-qty").value,$("#shop-comment").value);
+  $("#shop-name").value=""; $("#shop-qty").value=""; $("#shop-comment").value=""; $("#shop-name").focus();
 });
 function renderShop(){
   var list=$("#shop-list");
@@ -919,6 +925,7 @@ function renderShop(){
     return '<li class="shop-item'+(i.done?" done":"")+'">'
       +'<label><input type="checkbox" data-shop-toggle="'+esc(i.id)+'"'+(i.done?" checked":"")+'>'
       +'<span><span class="name">'+esc(i.name)+'</span>'
+      +(i.comment?'<div class="comment">💬 '+esc(i.comment)+'</div>':"")
       +'<div class="meta">'+(i.qty?esc(i.qty)+" · ":"")+"додав(ла) "+esc(i.by)+'</div></span></label>'
       +'<button type="button" class="star-btn'+(i.important?" on":"")+'" data-shop-star="'+esc(i.id)+'" aria-pressed="'+(!!i.important)+'" aria-label="Позначити важливим: '+esc(i.name)+'">★</button>'
       +'<button type="button" class="icon-btn" data-shop-del="'+esc(i.id)+'" aria-label="Видалити '+esc(i.name)+'">🗑</button></li>';
