@@ -102,10 +102,10 @@ button{cursor:pointer}
 .card .sub{margin:0 0 14px;color:var(--muted);font-weight:600;font-size:14px}
 form .row{display:flex;gap:8px;flex-wrap:wrap}
 form .row>*{min-height:46px}
-input[type=text],input[type=date],select,textarea{background:#05070f;border:1px solid var(--line);
+input[type=text],input[type=email],input[type=password],input[type=date],select,textarea{background:#05070f;border:1px solid var(--line);
   clip-path:var(--cut-sm);padding:11px 13px;font-weight:600;min-height:46px;color:var(--ink)}
 input::placeholder,textarea::placeholder{color:#5d6794}
-input[type=text]:focus,input[type=date]:focus,textarea:focus,select:focus{
+input[type=text]:focus,input[type=email]:focus,input[type=password]:focus,input[type=date]:focus,textarea:focus,select:focus{
   border-color:var(--cyan);outline:none;box-shadow:inset 0 0 14px rgba(0,229,255,.16),0 0 12px rgba(0,229,255,.35)}
 select option{background:var(--card);color:var(--ink)}
 .grow{flex:1 1 180px;min-width:0}
@@ -255,6 +255,50 @@ figcaption span{flex:1;min-width:0;overflow-wrap:anywhere}
   margin:0 0 8px;color:#fff;text-shadow:2px 0 rgba(255,42,109,.7),-2px 0 rgba(0,229,255,.7)}
 .autoupdate-mini p{color:#c6cdf5;font-weight:600;font-size:15px;line-height:1.45;margin:0 auto 14px;max-width:350px}
 .autoupdate-mini .btn{min-width:150px;padding:10px 24px;min-height:42px}
+
+/* logged-in user chip */
+.user-chip{display:none;align-items:center;gap:10px;background:rgba(3,4,12,.75);
+  border:1px solid rgba(5,255,161,.55);clip-path:var(--cut-sm);padding:6px 8px 6px 16px;
+  box-shadow:inset 0 0 14px rgba(5,255,161,.12)}
+.user-chip.show{display:flex}
+.user-chip .uname{font-weight:800;color:#fff;overflow-wrap:anywhere}
+.user-chip .uemail{font-family:var(--mono);font-size:11px;color:var(--muted);overflow-wrap:anywhere}
+
+/* auth window */
+.auth-overlay{position:fixed;inset:0;z-index:180;display:none;align-items:center;justify-content:center;
+  background:rgba(2,3,10,.9);padding:12px;overflow-y:auto}
+.auth-overlay.show{display:flex}
+.auth-window{width:min(460px,100%);margin:auto;text-align:center;
+  background:linear-gradient(160deg,rgba(0,229,255,.14),rgba(11,14,29,.98) 45%,rgba(255,42,109,.16));
+  border:1px solid rgba(0,229,255,.65);clip-path:var(--cut);padding:30px 26px 26px;
+  box-shadow:0 0 42px rgba(0,229,255,.35),inset 0 0 42px rgba(255,42,109,.08)}
+.auth-window .sys{font-family:var(--mono);font-size:12px;letter-spacing:.14em;color:var(--cyan);text-transform:uppercase;margin:0 0 10px}
+.auth-window h2{font-family:var(--display);font-weight:400;font-size:clamp(26px,6vw,36px);line-height:1.15;text-transform:uppercase;
+  margin:0 0 8px;color:#fff;text-shadow:2px 0 rgba(255,42,109,.75),-2px 0 rgba(0,229,255,.75),0 0 26px rgba(0,229,255,.35)}
+.auth-window h2 span{color:var(--yellow)}
+.auth-window .lead2{color:#c6cdf5;font-weight:600;margin:0 0 20px}
+.auth-tabs{display:flex;background:rgba(3,4,12,.75);border:1px solid var(--line);clip-path:var(--cut-sm);padding:4px;gap:4px;margin-bottom:6px}
+.auth-tabs button{flex:1;border:0;background:transparent;color:var(--muted);font-weight:800;
+  padding:10px 8px;clip-path:var(--cut-sm);min-height:42px;text-transform:uppercase;letter-spacing:.05em}
+.auth-tabs button[aria-pressed="true"]{background:var(--cyan);color:#02141a;box-shadow:0 0 18px rgba(0,229,255,.65)}
+.auth-window form{text-align:left}
+.auth-window form input{width:100%}
+.auth-window .btn.main{width:100%;font-size:17px;padding:14px 20px;margin-top:18px}
+.auth-or{display:flex;align-items:center;gap:12px;margin:20px 0 14px;color:var(--muted);
+  font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase}
+.auth-or::before,.auth-or::after{content:"";flex:1;height:1px;background:var(--line)}
+.btn.google{width:100%;background:#fff;color:#1f1f1f;box-shadow:0 0 16px rgba(255,255,255,.22);
+  display:flex;align-items:center;justify-content:center;gap:11px;font-size:16px;padding:13px 20px}
+.btn.google:hover{background:#f1f3f4;box-shadow:0 0 24px rgba(255,255,255,.4)}
+.btn.google .g{font-family:var(--display);font-size:19px;line-height:1;
+  background:linear-gradient(90deg,#4285f4,#ea4335,#fbbc05,#34a853);
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+.auth-error{display:none;margin-top:16px;border:1px solid rgba(255,56,96,.65);background:rgba(255,56,96,.12);
+  clip-path:var(--cut-sm);padding:11px 14px;color:#ffb3c1;font-weight:700;font-size:14px;line-height:1.45;text-align:left}
+.auth-error.show{display:block}
+.auth-hint{font-family:var(--mono);font-size:11px;letter-spacing:.06em;color:var(--muted);margin:16px 0 0;line-height:1.6}
+.auth-loading{color:#c6cdf5;font-weight:700;margin:22px 0 6px}
+.btn[disabled]{opacity:.55;cursor:wait}
 </style>
 </head>
 <body>
@@ -266,9 +310,13 @@ figcaption span{flex:1;min-width:0;overflow-wrap:anywhere}
     <p class="lead">Покупки, задачі, фото й чат — усе в одному місці.</p>
     <div class="who">
       <span>Я зараз:</span>
-      <div class="seg" role="group" aria-label="Хто користується">
+      <div class="seg" id="who-seg" role="group" aria-label="Хто користується">
         <button type="button" id="who-igor" aria-pressed="true">Ігор</button>
         <button type="button" id="who-danil" aria-pressed="false">Даніл</button>
+      </div>
+      <div class="user-chip" id="user-chip">
+        <span><span class="uname" id="user-name"></span><br><span class="uemail" id="user-email"></span></span>
+        <button class="btn ghost small" type="button" id="logout-btn">Вийти</button>
       </div>
     </div>
     <div class="stats">
@@ -381,6 +429,37 @@ figcaption span{flex:1;min-width:0;overflow-wrap:anywhere}
 </div>
 <div class="toast" id="toast" role="status"></div>
 
+
+<div class="auth-overlay show" id="auth-overlay" role="dialog" aria-modal="true" aria-labelledby="auth-title">
+  <div class="auth-window">
+    <p class="sys">● sys.auth // kvartira-34</p>
+    <h2 id="auth-title">Квартира <span>34</span></h2>
+    <p class="lead2">Увійди або зареєструйся, щоб користуватись програмою. Реєстрація — один раз для цього пристрою.</p>
+    <p class="auth-loading" id="auth-loading">Перевіряємо вхід…</p>
+    <div id="auth-body" hidden>
+      <div class="auth-tabs" role="group" aria-label="Вхід або реєстрація">
+        <button type="button" id="auth-tab-login" aria-pressed="true">Вхід</button>
+        <button type="button" id="auth-tab-register" aria-pressed="false">Реєстрація</button>
+      </div>
+      <form id="auth-form" novalidate>
+        <div id="auth-name-row" hidden>
+          <label class="fl" for="auth-name">Імʼя</label>
+          <input type="text" id="auth-name" placeholder="Як тебе звати?" autocomplete="name" maxlength="40">
+        </div>
+        <label class="fl" for="auth-email">Email</label>
+        <input type="email" id="auth-email" placeholder="you@gmail.com" autocomplete="email" inputmode="email">
+        <label class="fl" for="auth-password">Пароль</label>
+        <input type="password" id="auth-password" placeholder="Мінімум 6 символів" autocomplete="current-password">
+        <button class="btn main" type="submit" id="auth-submit">Увійти</button>
+      </form>
+      <div class="auth-or">або</div>
+      <button class="btn google" type="button" id="auth-google"><span class="g">G</span>Увійти через Gmail</button>
+      <div class="auth-error" id="auth-error" role="alert"></div>
+      <p class="auth-hint">Сесія зберігається на пристрої — наступного разу вхід не питатиме.</p>
+    </div>
+  </div>
+</div>
+
 <div class="update-overlay" id="update-overlay" role="alertdialog" aria-modal="true" aria-labelledby="update-title">
   <div class="update-window">
     <p class="sys">● sys.update // required</p>
@@ -447,6 +526,18 @@ function setMe(name){
   saveLocal();
   renderChat();
 }
+window.kv34ApplyUser=function(name,email){
+  if(name) me=name;
+  var seg=$("#who-seg"); if(seg) seg.style.display="none";
+  var chip=$("#user-chip"); if(chip) chip.classList.add("show");
+  $("#user-name").textContent=name||"";
+  $("#user-email").textContent=email||"";
+  renderChat(); renderTasks();
+};
+window.kv34ClearUser=function(){
+  var seg=$("#who-seg"); if(seg) seg.style.display="";
+  var chip=$("#user-chip"); if(chip) chip.classList.remove("show");
+};
 $("#who-igor").addEventListener("click",function(){setMe("Ігор");});
 $("#who-danil").addEventListener("click",function(){setMe("Даніл");});
 
@@ -758,6 +849,209 @@ function checkForUpdate(){
     .catch(function(){ if(timer) clearTimeout(timer); maybeShowAutoupdateNotice(); /* offline: app works as before */ });
 }
 checkForUpdate();
+})();
+</script>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script>
+(function(){
+"use strict";
+var CACHE_KEY = "kvartira34-auth-user-v1";
+var overlay = document.getElementById("auth-overlay");
+var loading = document.getElementById("auth-loading");
+var body = document.getElementById("auth-body");
+var errBox = document.getElementById("auth-error");
+var mode = "login";
+var busy = false;
+
+function showError(msg){
+  errBox.textContent = msg;
+  errBox.classList.add("show");
+}
+function clearError(){ errBox.classList.remove("show"); errBox.textContent=""; }
+function setBusy(b){
+  busy = b;
+  ["auth-submit","auth-google","auth-tab-login","auth-tab-register"].forEach(function(id){
+    document.getElementById(id).disabled = b;
+  });
+}
+function setMode(m){
+  mode = m;
+  document.getElementById("auth-tab-login").setAttribute("aria-pressed", m==="login" ? "true":"false");
+  document.getElementById("auth-tab-register").setAttribute("aria-pressed", m==="register" ? "true":"false");
+  document.getElementById("auth-name-row").hidden = m!=="register";
+  document.getElementById("auth-submit").textContent = m==="register" ? "Зареєструватись" : "Увійти";
+  document.getElementById("auth-password").setAttribute("autocomplete",
+    m==="register" ? "new-password" : "current-password");
+  clearError();
+}
+document.getElementById("auth-tab-login").addEventListener("click",function(){ setMode("login"); });
+document.getElementById("auth-tab-register").addEventListener("click",function(){ setMode("register"); });
+
+function cachedUser(){
+  try{ var u = JSON.parse(localStorage.getItem(CACHE_KEY)||"null");
+       return (u && u.uid) ? u : null; }catch(e){ return null; }
+}
+function enterApp(user){
+  var name = user.displayName || (user.email ? user.email.split("@")[0] : "Користувач");
+  try{ localStorage.setItem(CACHE_KEY, JSON.stringify(
+    {uid:user.uid, name:name, email:user.email||""})); }catch(e){}
+  overlay.classList.remove("show");
+  document.body.style.overflow = "";
+  if(window.kv34ApplyUser) window.kv34ApplyUser(name, user.email||"");
+}
+function showAuth(){
+  overlay.classList.add("show");
+  document.body.style.overflow = "hidden";
+  loading.hidden = true;
+  body.hidden = false;
+}
+
+/* No skip: backdrop click and Esc do nothing while the auth window is open. */
+overlay.addEventListener("click", function(e){ e.stopPropagation(); });
+document.addEventListener("keydown", function(e){
+  if(e.key === "Escape" && overlay.classList.contains("show")){
+    e.preventDefault(); e.stopPropagation();
+  }
+}, true);
+
+function errorText(err){
+  var code = (err && err.code) || "";
+  switch(code){
+    case "auth/invalid-email": return "Невірний формат email. Перевір адресу і спробуй ще раз.";
+    case "auth/user-not-found":
+    case "auth/invalid-credential":
+    case "auth/wrong-password":
+      return "Невірний email або пароль. Якщо акаунта ще немає — обери «Реєстрація» вище.";
+    case "auth/email-already-in-use":
+      return "Цей email уже зареєстрований. Обери «Вхід» і введи свій пароль.";
+    case "auth/weak-password": return "Пароль закороткий — треба мінімум 6 символів.";
+    case "auth/missing-password": return "Введи пароль.";
+    case "auth/network-request-failed":
+      return "Немає звʼязку з сервером входу. Перевір інтернет і спробуй ще раз.";
+    case "auth/too-many-requests":
+      return "Забагато спроб входу. Зачекай трохи і спробуй ще раз.";
+    case "auth/operation-not-allowed":
+      return "Вхід за email ще не увімкнено в налаштуваннях Firebase. Спробуй «Увійти через Gmail».";
+    case "auth/unauthorized-domain":
+      return "Цю адресу сайту ще не додано в дозволені домени Firebase, тому вхід через Gmail тут заблоковано. Увійди за email і паролем.";
+    case "auth/disallowed-useragent":
+    case "auth/operation-not-supported-in-this-environment":
+      return "Google блокує вхід через Gmail усередині застосунку. Увійди за email і паролем — це працює так само.";
+    case "auth/popup-closed-by-user":
+    case "auth/cancelled-popup-request":
+      return "Вікно входу Google було закрито. Спробуй ще раз або увійди за email і паролем.";
+    case "auth/account-exists-with-different-credential":
+      return "Цей email уже зареєстрований іншим способом. Увійди за email і паролем.";
+    default:
+      return "Не вдалося увійти (" + (code || "невідома помилка") + "). Спробуй ще раз або увійди іншим способом.";
+  }
+}
+
+if(typeof firebase === "undefined" || !firebase.auth){
+  /* SDK did not load (offline / CDN blocked). A device that already
+     registered once keeps working offline with the cached user. */
+  var cached = cachedUser();
+  if(cached){
+    enterApp({uid:cached.uid, displayName:cached.name, email:cached.email});
+  } else {
+    showAuth();
+    showError("Не вдалося завантажити сервіс входу. Перевір інтернет і перезапусти програму.");
+    setBusy(true);
+  }
+  return;
+}
+
+firebase.initializeApp({
+  apiKey: "AIzaSyBWxtKT3yz-6XkYvSfOZF2geDC0j4gRwKc",
+  authDomain: "kvartira-34.firebaseapp.com",
+  projectId: "kvartira-34",
+  storageBucket: "kvartira-34.firebasestorage.app",
+  messagingSenderId: "1009586125932",
+  appId: "1:1009586125932:web:446fcf40323009bef8ac49"
+});
+var auth = firebase.auth();
+/* Registration once per device: keep the session on this device. */
+var persistenceReady = auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL)
+  .catch(function(){});
+
+auth.getRedirectResult().catch(function(err){
+  showAuth();
+  showError(errorText(err));
+});
+
+auth.onAuthStateChanged(function(user){
+  if(user){ enterApp(user); }
+  else{
+    try{ localStorage.removeItem(CACHE_KEY); }catch(e){}
+    if(window.kv34ClearUser) window.kv34ClearUser();
+    showAuth();
+  }
+});
+
+document.getElementById("auth-form").addEventListener("submit", function(e){
+  e.preventDefault();
+  if(busy) return;
+  clearError();
+  var name = document.getElementById("auth-name").value.trim();
+  var email = document.getElementById("auth-email").value.trim();
+  var password = document.getElementById("auth-password").value;
+  if(mode === "register" && !name){ showError("Введи своє імʼя."); return; }
+  if(!email){ showError("Введи email."); return; }
+  if(!password){ showError("Введи пароль."); return; }
+  if(mode === "register" && password.length < 6){
+    showError("Пароль закороткий — треба мінімум 6 символів."); return;
+  }
+  setBusy(true);
+  persistenceReady.then(function(){
+    if(mode === "register"){
+      return auth.createUserWithEmailAndPassword(email, password)
+        .then(function(cred){
+          return cred.user.updateProfile({displayName:name})
+            .then(function(){ enterApp(cred.user); });
+        });
+    }
+    return auth.signInWithEmailAndPassword(email, password)
+      .then(function(cred){ enterApp(cred.user); });
+  }).catch(function(err){
+    showError(errorText(err));
+  }).then(function(){ setBusy(false); });
+});
+
+document.getElementById("auth-google").addEventListener("click", function(){
+  if(busy) return;
+  clearError();
+  if(/;\s*wv\)/.test(navigator.userAgent)){
+    /* Inside the APK WebView Google blocks OAuth (disallowed_useragent)
+       and a redirect would strand the user on Google's error page. */
+    showError(errorText({code:"auth/disallowed-useragent"}));
+    return;
+  }
+  setBusy(true);
+  var provider = new firebase.auth.GoogleAuthProvider();
+  persistenceReady.then(function(){
+    return auth.signInWithPopup(provider);
+  }).then(function(cred){
+    enterApp(cred.user);
+  }).catch(function(err){
+    var code = (err && err.code) || "";
+    if(code === "auth/popup-blocked" ||
+       code === "auth/operation-not-supported-in-this-environment"){
+      /* Popup does not work here (e.g. WebView): try redirect instead.
+         If Google blocks the WebView user agent, the redirect result
+         handler above shows a clear Ukrainian error. */
+      return auth.signInWithRedirect(provider).catch(function(err2){
+        showError(errorText(err2));
+      });
+    }
+    showError(errorText(err));
+  }).then(function(){ setBusy(false); });
+});
+
+document.getElementById("logout-btn").addEventListener("click", function(){
+  auth.signOut().catch(function(){});
+});
 })();
 </script>
 </body>
