@@ -242,6 +242,19 @@ figcaption span{flex:1;min-width:0;overflow-wrap:anywhere}
 .update-window .notes{color:#c6cdf5;font-weight:600;font-size:17px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;margin:0 auto 28px;max-width:560px}
 .update-window .btn{font-size:19px;padding:16px 34px;align-self:center;min-width:min(320px,100%)}
 .update-window .hint{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:18px 0 0}
+
+/* one-time auto-update notice */
+.autoupdate-mini{position:fixed;left:50%;bottom:18px;z-index:150;width:min(430px,calc(100vw - 24px));
+  transform:translate(-50%,24px);opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;
+  background:linear-gradient(145deg,rgba(0,229,255,.16),rgba(8,10,24,.97) 48%,rgba(255,42,109,.15));
+  border:1px solid rgba(0,229,255,.7);clip-path:var(--cut);padding:18px 20px;text-align:center;
+  box-shadow:0 0 34px rgba(0,229,255,.32),0 18px 44px rgba(0,0,0,.55)}
+.autoupdate-mini.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.autoupdate-mini .sys{font-family:var(--mono);font-size:11px;letter-spacing:.14em;color:var(--cyan);text-transform:uppercase;margin:0 0 8px}
+.autoupdate-mini h2{font-family:var(--display);font-weight:400;font-size:22px;line-height:1.2;text-transform:uppercase;
+  margin:0 0 8px;color:#fff;text-shadow:2px 0 rgba(255,42,109,.7),-2px 0 rgba(0,229,255,.7)}
+.autoupdate-mini p{color:#c6cdf5;font-weight:600;font-size:15px;line-height:1.45;margin:0 auto 14px;max-width:350px}
+.autoupdate-mini .btn{min-width:150px;padding:10px 24px;min-height:42px}
 </style>
 </head>
 <body>
@@ -376,6 +389,13 @@ figcaption span{flex:1;min-width:0;overflow-wrap:anywhere}
     <button class="btn" type="button" id="update-btn">Оновити</button>
     <p class="hint">Оновлення обовʼязкове — без нього застосунок не продовжить роботу</p>
   </div>
+</div>
+
+<div class="autoupdate-mini" id="autoupdate-mini" role="status" aria-live="polite" aria-labelledby="autoupdate-title">
+  <p class="sys">● sys.update // online</p>
+  <h2 id="autoupdate-title">Автооновлення вже працює</h2>
+  <p>Нова версія сама запропонує оновитись при вході в застосунок.</p>
+  <button class="btn" type="button" id="autoupdate-ok">Добре</button>
 </div>
 
 
@@ -680,6 +700,22 @@ renderAll();
 "use strict";
 var APP_VERSION_CODE = 1;
 var VERSION_URL = "https://raw.githubusercontent.com/igormykolinskyi-sketch/kvartira-34/main/version.json";
+var AUTOUPDATE_NOTICE_KEY = "kvartira34-autoupdate-notice-v1";
+function maybeShowAutoupdateNotice(){
+  var overlay = document.getElementById("update-overlay");
+  var box = document.getElementById("autoupdate-mini");
+  var ok = document.getElementById("autoupdate-ok");
+  if(!box || !ok || (overlay && overlay.classList.contains("show"))) return;
+  try{ if(window.localStorage.getItem(AUTOUPDATE_NOTICE_KEY) === "1") return; }catch(e){}
+  setTimeout(function(){
+    if(overlay && overlay.classList.contains("show")) return;
+    box.classList.add("show");
+  }, 500);
+  ok.addEventListener("click", function(){
+    box.classList.remove("show");
+    try{ window.localStorage.setItem(AUTOUPDATE_NOTICE_KEY, "1"); }catch(e){}
+  });
+}
 function showUpdate(info){
   var overlay = document.getElementById("update-overlay");
   var btn = document.getElementById("update-btn");
@@ -710,15 +746,16 @@ function showUpdate(info){
   btn.focus();
 }
 function checkForUpdate(){
-  if(!window.fetch) return;
+  if(!window.fetch){ maybeShowAutoupdateNotice(); return; }
   var ctrl = ("AbortController" in window) ? new AbortController() : null;
   var timer = ctrl ? setTimeout(function(){ ctrl.abort(); }, 6000) : null;
   fetch(VERSION_URL + "?t=" + Date.now(), {cache:"no-store", signal: ctrl ? ctrl.signal : undefined})
     .then(function(r){ if(timer) clearTimeout(timer); if(!r.ok) throw new Error("http"); return r.json(); })
     .then(function(info){
       if(info && Number(info.versionCode) > APP_VERSION_CODE) showUpdate(info);
+      else maybeShowAutoupdateNotice();
     })
-    .catch(function(){ if(timer) clearTimeout(timer); /* offline: app works as before */ });
+    .catch(function(){ if(timer) clearTimeout(timer); maybeShowAutoupdateNotice(); /* offline: app works as before */ });
 }
 checkForUpdate();
 })();
