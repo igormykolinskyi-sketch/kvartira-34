@@ -182,10 +182,8 @@ ul.list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .no-comments{color:var(--muted);font-size:14px;margin:0}
 
 /* gallery */
-.drop{border:1.5px dashed rgba(167,139,250,.45);border-radius:var(--radius);padding:28px 16px;
-  text-align:center;color:var(--muted);background:rgba(167,139,250,.04);transition:border-color .15s,background .15s}
-.drop.over{border-color:var(--accent);color:#fff;background:rgba(167,139,250,.12)}
-.drop .big{font-size:34px;display:block;margin-bottom:8px}
+.add-photo{width:100%;border-radius:16px;padding:17px;font-size:17px;font-weight:700}
+.add-photo.over{filter:brightness(1.12);outline:2px dashed rgba(255,255,255,.65);outline-offset:-6px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:14px}
 figure{margin:0;background:var(--card2);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
 figure img{width:100%;height:150px;object-fit:cover;display:block;cursor:zoom-in}
@@ -550,12 +548,8 @@ body[data-tab="home"] .sky{opacity:1}
     <div class="card">
       <h2>Фотогалерея</h2>
       <p class="sub">Додавай фото з телефона або компʼютера.</p>
-      <div class="drop" id="drop">
-        <span class="big">📸</span>
-        Перетягни фото сюди або<br>
-        <button class="btn" type="button" id="pick" style="margin-top:12px">Обрати фото</button>
-        <input type="file" id="file" accept="image/*" multiple hidden>
-      </div>
+      <button class="btn add-photo" type="button" id="pick">📸 Додати фото</button>
+      <input type="file" id="file" accept="image/*" multiple hidden>
       <div class="grid" id="photo-grid"></div>
       <div class="empty" id="photo-empty"><span class="big">🌄</span>Фото поки немає.</div>
     </div>
@@ -1031,7 +1025,7 @@ $("#task-list").addEventListener("submit",function(e){
 });
 
 /* photos */
-var drop=$("#drop"), fileInput=$("#file");
+var drop=$("#pick"), fileInput=$("#file");
 $("#pick").addEventListener("click",function(){ fileInput.click(); });
 fileInput.addEventListener("change",function(){ addFiles(fileInput.files); fileInput.value=""; });
 ["dragenter","dragover"].forEach(function(ev){
