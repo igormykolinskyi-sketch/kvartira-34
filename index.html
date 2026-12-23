@@ -226,6 +226,22 @@ figcaption span{flex:1;min-width:0;overflow-wrap:anywhere}
   .msg{max-width:94%}
   form .row .btn{flex:1}
 }
+
+/* forced update window */
+.update-overlay{position:fixed;inset:0;z-index:200;display:none;align-items:stretch;justify-content:center;
+  background:rgba(2,3,10,.88);padding:12px}
+.update-overlay.show{display:flex}
+.update-window{flex:1;max-width:760px;margin:auto;min-height:calc(100dvh - 24px);display:flex;flex-direction:column;
+  justify-content:center;text-align:center;background:linear-gradient(160deg,rgba(0,229,255,.14),rgba(11,14,29,.98) 45%,rgba(255,42,109,.16));
+  border:1px solid rgba(0,229,255,.65);clip-path:var(--cut);padding:34px 26px;
+  box-shadow:0 0 42px rgba(0,229,255,.35),inset 0 0 42px rgba(255,42,109,.08)}
+.update-window .sys{font-family:var(--mono);font-size:12px;letter-spacing:.14em;color:var(--cyan);text-transform:uppercase;margin:0 0 14px}
+.update-window h2{font-family:var(--display);font-weight:400;font-size:clamp(28px,7vw,44px);line-height:1.15;text-transform:uppercase;
+  margin:0 0 16px;color:#fff;text-shadow:2px 0 rgba(255,42,109,.75),-2px 0 rgba(0,229,255,.75),0 0 26px rgba(0,229,255,.35)}
+.update-window h2 span{color:var(--yellow)}
+.update-window .notes{color:#c6cdf5;font-weight:600;font-size:17px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;margin:0 auto 28px;max-width:560px}
+.update-window .btn{font-size:19px;padding:16px 34px;align-self:center;min-width:min(320px,100%)}
+.update-window .hint{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:18px 0 0}
 </style>
 </head>
 <body>
@@ -351,6 +367,17 @@ figcaption span{flex:1;min-width:0;overflow-wrap:anywhere}
   <div><img id="lb-img" alt=""><div class="cap" id="lb-cap"></div></div>
 </div>
 <div class="toast" id="toast" role="status"></div>
+
+<div class="update-overlay" id="update-overlay" role="alertdialog" aria-modal="true" aria-labelledby="update-title">
+  <div class="update-window">
+    <p class="sys">● sys.update // required</p>
+    <h2 id="update-title">Доступна нова версія <span id="update-version"></span></h2>
+    <p class="notes" id="update-notes"></p>
+    <button class="btn" type="button" id="update-btn">Оновити</button>
+    <p class="hint">Оновлення обовʼязкове — без нього застосунок не продовжить роботу</p>
+  </div>
+</div>
+
 
 <script>
 (function(){
@@ -645,6 +672,55 @@ function renderAll(){ renderShop(); renderTasks(); renderPhotos(); renderChat();
 $("#who-igor").setAttribute("aria-pressed", me==="Ігор" ? "true":"false");
 $("#who-danil").setAttribute("aria-pressed", me==="Даніл" ? "true":"false");
 renderAll();
+})();
+</script>
+
+<script>
+(function(){
+"use strict";
+var APP_VERSION_CODE = 1;
+var VERSION_URL = "https://raw.githubusercontent.com/igormykolinskyi-sketch/kvartira-34/main/version.json";
+function showUpdate(info){
+  var overlay = document.getElementById("update-overlay");
+  var btn = document.getElementById("update-btn");
+  document.getElementById("update-version").textContent = info.version ? String(info.version) : "";
+  document.getElementById("update-notes").textContent = info.notes ? String(info.notes) : "Вийшла нова версія застосунку. Натисни «Оновити», щоб продовжити.";
+  overlay.classList.add("show");
+  document.body.style.overflow = "hidden";
+  /* No skip: backdrop click and Esc intentionally do nothing. */
+  overlay.addEventListener("click", function(e){ e.stopPropagation(); });
+  document.addEventListener("keydown", function(e){
+    if(e.key === "Escape"){ e.preventDefault(); e.stopPropagation(); }
+    if(e.key === "Tab"){ e.preventDefault(); btn.focus(); }
+  }, true);
+  btn.addEventListener("click", function(){
+    btn.disabled = true;
+    btn.textContent = "Оновлення…";
+    if(info.apkUrl && /^https:\/\//i.test(String(info.apkUrl))){
+      window.location.href = String(info.apkUrl);
+      setTimeout(function(){ btn.disabled = false; btn.textContent = "Оновити"; }, 4000);
+    } else {
+      try{
+        var u = new URL(window.location.href);
+        u.searchParams.set("_update", Date.now().toString());
+        window.location.replace(u.toString());
+      }catch(e){ window.location.reload(); }
+    }
+  });
+  btn.focus();
+}
+function checkForUpdate(){
+  if(!window.fetch) return;
+  var ctrl = ("AbortController" in window) ? new AbortController() : null;
+  var timer = ctrl ? setTimeout(function(){ ctrl.abort(); }, 6000) : null;
+  fetch(VERSION_URL + "?t=" + Date.now(), {cache:"no-store", signal: ctrl ? ctrl.signal : undefined})
+    .then(function(r){ if(timer) clearTimeout(timer); if(!r.ok) throw new Error("http"); return r.json(); })
+    .then(function(info){
+      if(info && Number(info.versionCode) > APP_VERSION_CODE) showUpdate(info);
+    })
+    .catch(function(){ if(timer) clearTimeout(timer); /* offline: app works as before */ });
+}
+checkForUpdate();
 })();
 </script>
 </body>
