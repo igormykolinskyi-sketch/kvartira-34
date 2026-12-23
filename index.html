@@ -1526,9 +1526,29 @@ function push(){
   });
 }
 
+function saveFcmToken(u){
+  try{
+    if(!window.AndroidBridge || !AndroidBridge.getFcmToken) return;
+    var tries = 0;
+    (function attempt(){
+      var token = "";
+      try{ token = AndroidBridge.getFcmToken() || ""; }catch(e){}
+      if(token){
+        var name = u.displayName || (u.email ? u.email.split("@")[0] : "Користувач");
+        db.collection("kvartira34").doc("tokens").collection("items").doc(u.uid).set({
+          token: token, name: name, email: u.email || "",
+          platform: "android", _updatedAt: Date.now(), _updatedBy: u.uid
+        }, { merge:true }).catch(function(){});
+      } else if(++tries < 12){
+        setTimeout(attempt, 5000);
+      }
+    })();
+  }catch(e){}
+}
 function startSync(u){
   stopSync();
   user = u;
+  saveFcmToken(u);
   initialReady = false;
   firstSnap = {};
   errorToastShown = false;
