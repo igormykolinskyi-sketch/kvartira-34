@@ -1112,7 +1112,7 @@ renderAll();
 <script>
 (function(){
 "use strict";
-var APP_VERSION_CODE = 6;
+var APP_VERSION_CODE = 11;
 var VERSION_URL = "https://raw.githubusercontent.com/igormykolinskyi-sketch/kvartira-34/main/version.json";
 var AUTOUPDATE_NOTICE_KEY = "kvartira34-autoupdate-notice-v2";
 function maybeShowAutoupdateNotice(){
@@ -1144,6 +1144,7 @@ function showUpdate(info){
     if(e.key === "Tab"){ e.preventDefault(); btn.focus(); }
   }, true);
   btn.addEventListener("click", function(){
+    try{ window.localStorage.setItem("kvartira34-seen-version", String(info.versionCode || APP_VERSION_CODE)); }catch(e){}
     btn.disabled = true;
     btn.textContent = "Оновлення…";
     if(info.apkUrl && /^https:\/\//i.test(String(info.apkUrl))){
@@ -1166,7 +1167,10 @@ function checkForUpdate(){
   fetch(VERSION_URL + "?t=" + Date.now(), {cache:"no-store", signal: ctrl ? ctrl.signal : undefined})
     .then(function(r){ if(timer) clearTimeout(timer); if(!r.ok) throw new Error("http"); return r.json(); })
     .then(function(info){
+      var seen = 0;
+      try{ seen = Number(window.localStorage.getItem("kvartira34-seen-version") || 0); }catch(e){}
       if(info && Number(info.versionCode) > APP_VERSION_CODE) showUpdate(info);
+      else if(info && Number(info.versionCode) > seen) showUpdate(info);
       else maybeShowAutoupdateNotice();
     })
     .catch(function(){ if(timer) clearTimeout(timer); maybeShowAutoupdateNotice(); /* offline: app works as before */ });
