@@ -167,6 +167,23 @@ ul.list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .shop-item.done .qty{color:var(--muted)}
 #panel-shop .btn{background:linear-gradient(90deg,#b79cff,#cdbcfd);color:#171724;font-weight:700;border-radius:16px}
 
+
+/* shopping exact render */
+#panel-shop{background:#0b0b12;border-radius:28px;padding:6px}
+.shop-stats{display:flex;justify-content:space-between;align-items:center;margin:14px 0}
+.shop-big{font-size:76px;font-weight:800;color:#fff;line-height:.95}
+.shop-big-label{font-size:24px;color:#e8e8f2;line-height:1.15}
+.shop-big-label span{font-size:15px;color:var(--muted)}
+.shop-ring{width:128px;height:128px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;background:conic-gradient(#b79cff 0%,rgba(255,255,255,.08) 0);color:#fff;text-align:center}
+.shop-ring b{font-size:30px}
+.shop-ring small{color:#d8d8e6;font-size:13px;line-height:1.3}
+.shop-item{border-radius:20px;padding:14px 16px;gap:14px}
+.shop-item input[type=checkbox]{width:26px;height:26px;border-radius:8px}
+.shop-item .name{font-size:19px;font-weight:600}
+.shop-item .meta{font-size:14px}
+.shop-item .qty{font-size:38px;font-weight:800;color:#fff;margin-left:auto;white-space:nowrap}
+#shop-form .btn{width:100%;padding:16px;font-size:18px;border-radius:18px;margin-top:10px}
+
 /* tasks */
 .task{background:var(--card2);border:1px solid var(--line);border-radius:var(--radius);
   padding:16px 18px;margin-bottom:10px;transition:border-color .15s}
@@ -594,7 +611,7 @@ body[data-tab="home"] .sky{opacity:1}
   <section class="panel" id="panel-shop">
     <div class="card">
       <h2>Список покупок</h2>
-      <p class="sub" id="shop-sub">Додай, що треба купити, і відмічай куплене.</p>
+      <p class="sub" id="shop-sub">На цей тиждень • оновлено сьогодні</p><div class="shop-stats"><div><div class="shop-big" id="shop-big">0</div><div class="shop-big-label">товарів<br><span>у списку</span></div></div><div class="shop-ring" id="shop-ring"><b id="shop-pct">0%</b><small>куплено<br>✓</small></div></div>
       <div class="progress" aria-hidden="true"><i id="shop-bar" style="width:0%"></i></div>
       <form id="shop-form">
         <div class="row">
@@ -1130,7 +1147,7 @@ function renderShop(){
   var list=$("#shop-list");
   var done=state.shop.filter(function(i){return i.done;}).length;
   $("#shop-empty").style.display = state.shop.length ? "none":"block";
-  $("#shop-bar").style.width = state.shop.length ? Math.round(done/state.shop.length*100)+"%" : "0%";
+  var pct=state.shop.length?Math.round(done/state.shop.length*100):0; $("#shop-bar").style.width=pct+"%"; var b=$("#shop-big"); if(b)b.textContent=state.shop.length; var pc=$("#shop-pct"); if(pc)pc.textContent=pct+"%"; var rg=$("#shop-ring"); if(rg)rg.style.background="conic-gradient(#b79cff "+pct+"%, rgba(255,255,255,.08) 0)";
   $("#shop-sub").textContent = state.shop.length
     ? "Куплено "+done+" з "+state.shop.length+"."
     : "Додай, що треба купити, і відмічай куплене.";
