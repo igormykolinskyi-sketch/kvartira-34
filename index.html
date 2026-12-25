@@ -153,135 +153,27 @@ ul.list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .icon-btn{border:0;background:transparent;font-size:17px;min-width:40px;min-height:40px;border-radius:10px;color:var(--muted)}
 .icon-btn:hover{background:rgba(251,113,133,.12);color:var(--danger)}
 
-/* shopping */
-ul.list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
-.shop-item{display:flex;align-items:center;gap:12px;background:var(--card2);
-  border:1px solid var(--line);border-radius:var(--radius-sm);padding:10px 14px;transition:border-color .15s}
-.shop-item:hover{border-color:rgba(167,139,250,.4)}
-.shop-item label{display:flex;align-items:center;gap:12px;flex:1;min-width:0;cursor:pointer;min-height:40px}
-.shop-item input[type=checkbox]{width:22px;height:22px;accent-color:var(--accent);flex:none;margin:0}
-.shop-item .name{font-weight:600;overflow-wrap:anywhere}
-.shop-item .meta{color:var(--muted);font-size:13px}
-.shop-item .qty{color:#fff;font-size:20px;font-weight:700}
-.shop-item .comment{color:var(--accent-soft);font-size:13px;overflow-wrap:anywhere}
-.imp-comment{display:block;color:var(--accent-soft);font-size:12.5px;overflow-wrap:anywhere}
-.shop-item.done{opacity:.5}
-.shop-item.done .name{text-decoration:line-through;color:var(--muted)}
-.icon-btn{border:0;background:transparent;font-size:17px;min-width:40px;min-height:40px;border-radius:10px;color:var(--muted)}
-.icon-btn:hover{background:rgba(251,113,133,.12);color:var(--danger)}
 
-
-/* shopping redesign like render */
-#panel-shop .card{background:linear-gradient(160deg,#1b1b28,#12121c);border:1px solid rgba(167,139,250,.25);border-radius:24px;padding:20px}
-#panel-shop h2{font-size:24px;text-align:center}
+/* shopping redesign compact */
+#panel-shop .card{background:linear-gradient(160deg,#1b1b28,#12121c);border:1px solid rgba(167,139,250,.25);border-radius:20px;padding:14px}
+#panel-shop h2{font-size:20px;text-align:center}
 #panel-shop .sub{text-align:center;color:var(--accent-soft)}
-#panel-shop .progress{height:8px;border-radius:999px;background:rgba(255,255,255,.08)}
-#panel-shop .progress i{background:linear-gradient(90deg,#a78bfa,#cdbcfd);border-radius:999px}
-.shop-item{border-radius:18px;padding:16px;background:#171724;border:1px solid rgba(255,255,255,.06)}
-.shop-item .name{font-size:18px;color:#fff}
-.shop-item .qty{color:#fff;font-size:32px;font-weight:800;line-height:1;margin-left:auto;text-align:right;white-space:nowrap}
-.shop-item.done .qty{color:var(--muted)}
-#panel-shop .btn{background:linear-gradient(90deg,#b79cff,#cdbcfd);color:#171724;font-weight:700;border-radius:16px}
-
-
-/* shopping exact render */
-#panel-shop{background:#0b0b12;border-radius:28px;padding:6px}
-.shop-stats{display:flex;justify-content:space-between;align-items:center;margin:14px 0}
-.shop-big{font-size:76px;font-weight:800;color:#fff;line-height:.95}
-.shop-big-label{font-size:24px;color:#e8e8f2;line-height:1.15}
-.shop-big-label span{font-size:15px;color:var(--muted)}
-.shop-ring{width:128px;height:128px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;background:conic-gradient(#b79cff 0%,rgba(255,255,255,.08) 0);color:#fff;text-align:center}
-.shop-ring b{font-size:30px}
-.shop-ring small{color:#d8d8e6;font-size:13px;line-height:1.3}
-.shop-item{border-radius:20px;padding:14px 16px;gap:14px}
-.shop-item input[type=checkbox]{width:26px;height:26px;border-radius:8px}
-.shop-item .name{font-size:19px;font-weight:600}
-.shop-item .meta{font-size:14px}
-.shop-item .qty{font-size:38px;font-weight:800;color:#fff;margin-left:auto;white-space:nowrap}
-#shop-form .btn{width:100%;padding:16px;font-size:18px;border-radius:18px;margin-top:10px}
-
-
-.shop-cats{display:flex;gap:8px;overflow-x:auto;padding:4px 0}
-.shop-cats button{flex:none;border:1px solid rgba(255,255,255,.08);background:#1a1a28;color:#fff;border-radius:999px;padding:10px 18px;font-size:16px}
-.shop-cats button.on{background:#b79cff;color:#171724;font-weight:700}
-.shop-thumb{width:64px;height:64px;flex:none;border-radius:14px;background:#222233;display:flex;align-items:center;justify-content:center;font-size:34px}
-
-
-/* shopping compact */
-#panel-shop .card{padding:14px;border-radius:20px}
-#panel-shop h2{font-size:20px}
-.shop-big{font-size:44px}
-.shop-big-label{font-size:17px}
-.shop-ring{width:84px;height:84px}
+.shop-stats{display:flex;justify-content:space-between;align-items:center;margin:10px 0}
+.shop-big{font-size:44px;font-weight:800;color:#fff;line-height:.95}
+.shop-big-label{font-size:17px;color:#e8e8f2;line-height:1.15}
+.shop-big-label span{font-size:13px;color:var(--muted)}
+.shop-ring{width:84px;height:84px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;text-align:center}
 .shop-ring b{font-size:20px}
-.shop-item{padding:10px 12px;border-radius:16px}
-.shop-thumb{width:44px;height:44px;font-size:24px;border-radius:10px}
-.shop-item .name{font-size:16px}
-.shop-item .qty{font-size:24px}
-.shop-cats button{padding:7px 13px;font-size:14px}
-#shop-form .btn{padding:12px;font-size:16px}
-
-
-/* shopping */
-var SUGGEST=["Молоко","Хліб","Яйця","Сир","Кава","Овочі","Фрукти","Мʼясо"];
-$("#shop-chips").innerHTML = SUGGEST.map(function(s){
-  return '<button type="button" data-add="'+esc(s)+'">+ '+esc(s)+'</button>'; }).join("");
-$("#shop-chips").addEventListener("click",function(e){
-  var b=e.target.closest("[data-add]"); if(!b) return;
-  addShop(b.dataset.add,"");
-});
-function addShop(name,qty,comment){
-  name=(name||"").trim(); if(!name) return;
-  state.shop.unshift({id:id(),name:name,qty:(qty||"").trim(),comment:(comment||"").trim(),done:false,by:me});
-  renderShop(); renderClean();
-}
-document.addEventListener("input",function(e){if(e.target.id==="shop-search")renderShop();}); document.addEventListener("input",function(e){if(e.target.id==="shop-search")renderShop();}); $("#shop-form").addEventListener("submit",function(e){
-  e.preventDefault();
-  addShop($("#shop-name").value,$("#shop-qty").value,$("#shop-comment").value);
-  $("#shop-name").value=""; $("#shop-qty").value=""; $("#shop-comment").value=""; $("#shop-name").focus();
-});
-function shopEmoji(n){n=(n||"").toLowerCase();if(/молок/.test(n))return"🥛";if(/хліб/.test(n))return"🍞";if(/яйц/.test(n))return"🥚";if(/сир/.test(n))return"🧀";if(/кав/.test(n))return"☕";if(/м.яс|кур/.test(n))return"🍗";if(/помідор|овоч/.test(n))return"🍅";if(/авокад/.test(n))return"🥑";if(/фрукт|яблук/.test(n))return"🍎";return"🛒";}
-function renderClean(){var el=$("#clean-list");if(!el)return;var people=["Ігор","Славік","Даня","Настя"];var week=Math.floor(Date.now()/(7*24*3600*1000));el.innerHTML=people.map(function(n,i){var cur=(week+i)%4===0;return '<li class="shop-item'+(cur?'':' done')+'"><span class="shop-thumb">🧹</span><span><span class="name">'+n+'</span><div class="meta">'+(cur?'Цього тижня прибирає':'Не цього тижня')+'</div></span></li>';}).join("");}
-function shopEmoji(n){n=(n||"").toLowerCase();if(/молок/.test(n))return"🥛";if(/хліб/.test(n))return"🍞";if(/яйц/.test(n))return"🥚";if(/сир/.test(n))return"🧀";if(/кав/.test(n))return"☕";if(/м.яс|кур/.test(n))return"🍗";if(/помідор|овоч/.test(n))return"🍅";if(/авокад/.test(n))return"🥑";if(/фрукт|яблук/.test(n))return"🍎";return"🛒";}
-function renderShop(){
-  var list=$("#shop-list");
-  var done=state.shop.filter(function(i){return i.done;}).length;
-  $("#shop-empty").style.display = state.shop.length ? "none":"block";
-  var pct=state.shop.length?Math.round(done/state.shop.length*100):0; $("#shop-bar").style.width=pct+"%"; var b=$("#shop-big"); if(b)b.textContent=state.shop.length; var pc=$("#shop-pct"); if(pc)pc.textContent=pct+"%"; var rg=$("#shop-ring"); if(rg)rg.style.background="conic-gradient(#b79cff "+pct+"%, rgba(255,255,255,.08) 0)";
-  $("#shop-sub").textContent = state.shop.length
-    ? "Куплено "+done+" з "+state.shop.length+"."
-    : "Додай, що треба купити, і відмічай куплене.";
-  var q=(($("#shop-search")||{}).value||"").toLowerCase(); list.innerHTML = state.shop.filter(function(i){return !q||i.name.toLowerCase().includes(q);}).map(function(i){
-    return '<li class="shop-item'+(i.done?" done":"")+'">'
-      +'<label><input type="checkbox" data-shop-toggle="'+esc(i.id)+'"'+(i.done?" checked":"")+'>'
-      +'<span class="shop-thumb">'+shopEmoji(i.name)+'</span><span><span class="name">'+esc(i.name)+'</span>'
-      +(i.comment?'<div class="comment">💬 '+esc(i.comment)+'</div>':"")
-      +(i.qty?'<div class="qty">'+esc(i.qty)+'</div>':'')+'<div class="meta">додав(ла) '+esc(i.by)+'</div></span></label>'
-      +'<button type="button" class="star-btn'+(i.important?" on":"")+'" data-shop-star="'+esc(i.id)+'" aria-pressed="'+(!!i.important)+'" aria-label="Позначити важливим: '+esc(i.name)+'">★</button>'
-      +'<button type="button" class="icon-btn" data-shop-del="'+esc(i.id)+'" aria-label="Видалити '+esc(i.name)+'">🗑</button></li>';
-  }).join("");
-  renderStats();
-}
-$("#shop-list").addEventListener("click",function(e){
-  var star=e.target.closest("[data-shop-star]");
-  if(star){
-    state.shop.forEach(function(i){ if(i.id===star.dataset.shopStar) i.important=!i.important; });
-    renderShop(); return;
-  }
-  var del=e.target.closest("[data-shop-del]");
-  if(del){ state.shop=state.shop.filter(function(i){return i.id!==del.dataset.shopDel;}); renderShop(); }
-});
-$("#shop-list").addEventListener("change",function(e){
-  var t=e.target.closest("[data-shop-toggle]"); if(!t) return;
-  state.shop.forEach(function(i){ if(i.id===t.dataset.shopToggle) i.done=t.checked; });
-  renderShop();
-});
-$("#shop-clear-done").addEventListener("click",function(){
-  var n=state.shop.filter(function(i){return i.done;}).length;
-  state.shop=state.shop.filter(function(i){return !i.done;});
-  renderShop(); toast(n ? "Прибрано куплене: "+n : "Купленого ще немає");
-});
-
+.shop-ring small{color:#d8d8e6;font-size:12px;line-height:1.3}
+.shop-cats{display:flex;gap:8px;overflow-x:auto;padding:4px 0}
+.shop-cats button{flex:none;border:1px solid rgba(255,255,255,.08);background:#1a1a28;color:#fff;border-radius:999px;padding:7px 13px;font-size:14px}
+.shop-cats button.on{background:#b79cff;color:#171724;font-weight:700}
+.shop-item{border-radius:16px;padding:10px 12px;background:#171724}
+.shop-thumb{width:44px;height:44px;flex:none;border-radius:10px;background:#222233;display:flex;align-items:center;justify-content:center;font-size:24px}
+.shop-item .name{font-size:16px;color:#fff}
+.shop-item .qty{color:#fff;font-size:24px;font-weight:800;margin-left:auto;white-space:nowrap}
+.shop-item.done .qty{color:var(--muted)}
+#shop-form .btn{background:linear-gradient(90deg,#b79cff,#cdbcfd);color:#171724;font-weight:700;border-radius:16px;width:100%;padding:12px;font-size:16px;margin-top:10px}
 
 /* tasks */
 .task{background:var(--card2);border:1px solid var(--line);border-radius:var(--radius);
@@ -1263,11 +1155,12 @@ function addShop(name,qty,comment){
   state.shop.unshift({id:id(),name:name,qty:(qty||"").trim(),comment:(comment||"").trim(),done:false,by:me});
   renderShop();
 }
-$("#shop-form").addEventListener("submit",function(e){
+document.addEventListener("input",function(e){if(e.target.id==="shop-search")renderShop();}); $("#shop-form").addEventListener("submit",function(e){
   e.preventDefault();
   addShop($("#shop-name").value,$("#shop-qty").value,$("#shop-comment").value);
   $("#shop-name").value=""; $("#shop-qty").value=""; $("#shop-comment").value=""; $("#shop-name").focus();
 });
+function shopEmoji(n){n=(n||"").toLowerCase();if(/молок/.test(n))return"🥛";if(/хліб/.test(n))return"🍞";if(/яйц/.test(n))return"🥚";if(/сир/.test(n))return"🧀";if(/кав/.test(n))return"☕";if(/м.яс|кур/.test(n))return"🍗";if(/помідор|овоч/.test(n))return"🍅";if(/авокад/.test(n))return"🥑";if(/фрукт|яблук/.test(n))return"🍎";return"🛒";}
 function renderShop(){
   var list=$("#shop-list");
   var done=state.shop.filter(function(i){return i.done;}).length;
