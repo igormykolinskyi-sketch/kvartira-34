@@ -1164,9 +1164,9 @@ $("#important-list").addEventListener("click",function(e){
 
 /* shopping */
 var SUGGEST=["Молоко","Хліб","Яйця","Сир","Кава","Овочі","Фрукти","Мʼясо"];
-$("#shop-chips").innerHTML = SUGGEST.map(function(s){
+var _chips=$("#shop-chips"); if(_chips)_chips.innerHTML = SUGGEST.map(function(s){
   return '<button type="button" data-add="'+esc(s)+'">+ '+esc(s)+'</button>'; }).join("");
-$("#shop-chips").addEventListener("click",function(e){
+if(_chips)_chips.addEventListener("click",function(e){
   var b=e.target.closest("[data-add]"); if(!b) return;
   addShop(b.dataset.add,"");
 });
