@@ -199,6 +199,23 @@ ul.list{gap:6px}
 /* bigger shop photos */
 .shop-thumb{width:56px;height:56px;font-size:30px;border-radius:12px}
 
+
+/* adaptive phone layout */
+:root{--u:clamp(13px,3.8vw,16px)}
+body{font-size:var(--u)}
+.wrap{max-width:min(680px,100vw);padding-left:clamp(8px,3vw,18px);padding-right:clamp(8px,3vw,18px)}
+.card{padding:clamp(10px,3.5vw,20px);border-radius:clamp(14px,4vw,24px)}
+.shop-thumb{width:clamp(44px,14vw,64px);height:clamp(44px,14vw,64px)}
+.shop-item{padding:clamp(7px,2.5vw,14px) clamp(9px,3vw,16px)}
+.shop-item .name{font-size:clamp(14px,4.2vw,18px)}
+.shop-item .qty{font-size:clamp(17px,5.5vw,26px)}
+.shop-big{font-size:clamp(28px,9vw,48px)}
+.shop-ring{width:clamp(58px,18vw,92px);height:clamp(58px,18vw,92px)}
+.tabs button{font-size:clamp(11px,3.4vw,14px);padding:clamp(6px,2vw,10px) 2px}
+input,select,textarea{font-size:max(16px,var(--u))}
+@media (max-width:380px){.shop-thumb{width:42px;height:42px}.shop-ring{display:none}}
+@media (min-width:600px){.wrap{max-width:640px}}
+
 /* tasks */
 .task{background:var(--card2);border:1px solid var(--line);border-radius:var(--radius);
   padding:16px 18px;margin-bottom:10px;transition:border-color .15s}
@@ -777,6 +794,10 @@ body[data-tab="home"] .sky{opacity:1}
     <div class="whatsnew-feed">
       <article class="update-msg latest">
         <span class="update-badge">Найновіше</span>
+        <div class="update-head"><h3>Дизайн під телефон</h3><span class="update-date">25 грудня 2026</span></div>
+        <ul class="whatsnew-list"><li><span><b>Автоматична оптимізація</b> — блоки, шрифти і фото самі підлаштовуються під розмір екрана телефона.</span></li></ul>
+      </article>
+      <article class="update-msg">
         <div class="update-head"><h3>Фото мийного засобу</h3><span class="update-date">25 грудня 2026</span></div>
         <ul class="whatsnew-list"><li><span><b>Згенероване фото товару</b> — у списку покупок тепер фото мийного засобу для посуду «Фейрі» замість емодзі.</span></li></ul>
       </article>
