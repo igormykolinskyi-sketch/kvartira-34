@@ -184,6 +184,12 @@ ul.list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .shop-item .qty{font-size:38px;font-weight:800;color:#fff;margin-left:auto;white-space:nowrap}
 #shop-form .btn{width:100%;padding:16px;font-size:18px;border-radius:18px;margin-top:10px}
 
+
+.shop-cats{display:flex;gap:8px;overflow-x:auto;padding:4px 0}
+.shop-cats button{flex:none;border:1px solid rgba(255,255,255,.08);background:#1a1a28;color:#fff;border-radius:999px;padding:10px 18px;font-size:16px}
+.shop-cats button.on{background:#b79cff;color:#171724;font-weight:700}
+.shop-thumb{width:64px;height:64px;flex:none;border-radius:14px;background:#222233;display:flex;align-items:center;justify-content:center;font-size:34px}
+
 /* tasks */
 .task{background:var(--card2);border:1px solid var(--line);border-radius:var(--radius);
   padding:16px 18px;margin-bottom:10px;transition:border-color .15s}
@@ -613,7 +619,7 @@ body[data-tab="home"] .sky{opacity:1}
       <h2>Список покупок</h2>
       <p class="sub" id="shop-sub">На цей тиждень • оновлено сьогодні</p><div class="shop-stats"><div><div class="shop-big" id="shop-big">0</div><div class="shop-big-label">товарів<br><span>у списку</span></div></div><div class="shop-ring" id="shop-ring"><b id="shop-pct">0%</b><small>куплено<br>✓</small></div></div>
       <div class="progress" aria-hidden="true"><i id="shop-bar" style="width:0%"></i></div>
-      <form id="shop-form">
+      <div class="shop-cats"><button type="button" class="on">Всі</button><button type="button">🥕 Продукти</button><button type="button">⌂ Дім</button><button type="button">✦ Гігієна</button><button type="button">+</button></div><input type="text" id="shop-search" placeholder="🔍 Пошук товару..." style="width:100%;margin:10px 0"><form id="shop-form">
         <div class="row">
           <input type="text" id="shop-name" class="grow" placeholder="Що купити?" autocomplete="off" maxlength="80">
           <input type="text" id="shop-qty" placeholder="К-сть" style="width:92px" autocomplete="off" maxlength="20">
@@ -1138,11 +1144,12 @@ function addShop(name,qty,comment){
   state.shop.unshift({id:id(),name:name,qty:(qty||"").trim(),comment:(comment||"").trim(),done:false,by:me});
   renderShop();
 }
-$("#shop-form").addEventListener("submit",function(e){
+document.addEventListener("input",function(e){if(e.target.id==="shop-search")renderShop();}); $("#shop-form").addEventListener("submit",function(e){
   e.preventDefault();
   addShop($("#shop-name").value,$("#shop-qty").value,$("#shop-comment").value);
   $("#shop-name").value=""; $("#shop-qty").value=""; $("#shop-comment").value=""; $("#shop-name").focus();
 });
+function shopEmoji(n){n=(n||"").toLowerCase();if(/молок/.test(n))return"🥛";if(/хліб/.test(n))return"🍞";if(/яйц/.test(n))return"🥚";if(/сир/.test(n))return"🧀";if(/кав/.test(n))return"☕";if(/м.яс|кур/.test(n))return"🍗";if(/помідор|овоч/.test(n))return"🍅";if(/авокад/.test(n))return"🥑";if(/фрукт|яблук/.test(n))return"🍎";return"🛒";}
 function renderShop(){
   var list=$("#shop-list");
   var done=state.shop.filter(function(i){return i.done;}).length;
@@ -1151,10 +1158,10 @@ function renderShop(){
   $("#shop-sub").textContent = state.shop.length
     ? "Куплено "+done+" з "+state.shop.length+"."
     : "Додай, що треба купити, і відмічай куплене.";
-  list.innerHTML = state.shop.map(function(i){
+  var q=(($("#shop-search")||{}).value||"").toLowerCase(); list.innerHTML = state.shop.filter(function(i){return !q||i.name.toLowerCase().includes(q);}).map(function(i){
     return '<li class="shop-item'+(i.done?" done":"")+'">'
       +'<label><input type="checkbox" data-shop-toggle="'+esc(i.id)+'"'+(i.done?" checked":"")+'>'
-      +'<span><span class="name">'+esc(i.name)+'</span>'
+      +'<span class="shop-thumb">'+shopEmoji(i.name)+'</span><span><span class="name">'+esc(i.name)+'</span>'
       +(i.comment?'<div class="comment">💬 '+esc(i.comment)+'</div>':"")
       +(i.qty?'<div class="qty">'+esc(i.qty)+'</div>':'')+'<div class="meta">додав(ла) '+esc(i.by)+'</div></span></label>'
       +'<button type="button" class="star-btn'+(i.important?" on":"")+'" data-shop-star="'+esc(i.id)+'" aria-pressed="'+(!!i.important)+'" aria-label="Позначити важливим: '+esc(i.name)+'">★</button>'
