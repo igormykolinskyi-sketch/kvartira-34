@@ -597,6 +597,25 @@ button.shop-thumb:active{transform:scale(.96)}
 .photo-picker-cell:hover,.photo-picker-cell:focus-visible{border-color:var(--accent)}
 .photo-picker-cell img{width:100%;height:100%;object-fit:cover;display:block}
 .photo-picker-actions{display:flex;gap:10px;justify-content:space-between;margin-top:16px}
+
+/* перемикач мови під кнопкою «Що нового» */
+.hero-actions{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:8px;position:relative}
+.lang-btn{flex:none;display:inline-flex;align-items:center;gap:6px;background:var(--card);
+  border:1px solid rgba(167,139,250,.45);color:var(--accent-soft);border-radius:999px;
+  padding:6px 14px;min-height:34px;font-size:13px;font-weight:700;letter-spacing:.04em;
+  transition:background .15s,border-color .15s}
+.lang-btn:hover{background:rgba(167,139,250,.12);border-color:var(--accent)}
+.lang-menu{position:absolute;top:calc(100% + 8px);right:0;z-index:80;min-width:190px;
+  background:rgba(23,23,32,.97);border:1px solid var(--line);border-radius:16px;
+  padding:6px;box-shadow:0 18px 44px rgba(0,0,0,.55);display:flex;flex-direction:column;gap:2px}
+.lang-menu[hidden]{display:none}
+.lang-menu button{display:flex;align-items:center;justify-content:space-between;gap:12px;
+  border:0;background:transparent;color:var(--ink);border-radius:11px;padding:10px 12px;
+  font-size:14px;font-weight:600;text-align:left;min-height:42px}
+.lang-menu button:hover{background:rgba(167,139,250,.12)}
+.lang-menu button .lang-check{color:var(--accent-soft);opacity:0;font-weight:800}
+.lang-menu button.on{color:var(--accent-soft)}
+.lang-menu button.on .lang-check{opacity:1}
 </style>
 </head>
 <body data-tab="home">
@@ -628,7 +647,16 @@ button.shop-thumb:active{transform:scale(.96)}
   <header class="hero">
     <div class="hero-top">
       <p class="addr"><i>●</i> ul. Tęczowa 83R/34<span class="addr2">Wrocław 53-601</span><span class="addr2">Polska</span></p>
-      <button class="whatsnew-btn" type="button" id="whatsnew-btn">Що нового</button>
+      <div class="hero-actions">
+        <button class="whatsnew-btn" type="button" id="whatsnew-btn">Що нового</button>
+        <button class="lang-btn" type="button" id="lang-btn" aria-haspopup="menu" aria-label="Мова програми / Language"><span aria-hidden="true">🌐</span><span id="lang-code">UA</span><span aria-hidden="true">▾</span></button>
+        <div class="lang-menu" id="lang-menu" role="menu" aria-label="Мова / Language" hidden>
+          <button type="button" role="menuitemradio" aria-checked="true" data-lang="uk">Українська <span class="lang-check">✓</span></button>
+          <button type="button" role="menuitemradio" aria-checked="false" data-lang="pl">Polski <span class="lang-check">✓</span></button>
+          <button type="button" role="menuitemradio" aria-checked="false" data-lang="ru">Русский <span class="lang-check">✓</span></button>
+          <button type="button" role="menuitemradio" aria-checked="false" data-lang="en">English <span class="lang-check">✓</span></button>
+        </div>
+      </div>
     </div>
     <h1>Квартира <span>34</span></h1>
     <p class="lead">Покупки, задачі, прибирання, фото й чат — усе в одному місці.</p>
@@ -811,6 +839,13 @@ button.shop-thumb:active{transform:scale(.96)}
     <div class="whatsnew-feed">
       <article class="update-msg latest">
         <span class="update-badge">Найновіше</span>
+        <div class="update-head"><h3>Мова програми</h3><span class="update-date">27 грудня 2026</span></div>
+        <ul class="whatsnew-list">
+          <li><span class="i18n"><b>Перемикач мови</b> — на головному екрані, значок 🌐 під кнопкою «Що нового» — українська, польська, російська й англійська.</span></li>
+          <li><span class="i18n"><b>Назви товарів теж перекладаються</b> — у списку покупок назви показуються вибраною мовою, оригінали в базі не змінюються.</span></li>
+        </ul>
+      </article>
+      <article class="update-msg">
         <div class="update-head"><h3>Фото товарів знаходяться самі</h3><span class="update-date">27 грудня 2026</span></div>
         <ul class="whatsnew-list">
           <li><span><b>Автопошук фото</b> — новий товар без фото сам отримує мініатюру з безкоштовних джерел Wikimedia Commons і Openverse, без генерації.</span></li>
@@ -1596,7 +1631,7 @@ function renderShop(){
   $("#shop-sub").textContent = state.shop.length
     ? "Куплено "+done+" з "+state.shop.length+"."
     : "Додай, що треба купити, і відмічай куплене.";
-  var q=(($("#shop-search")||{}).value||"").toLowerCase(); list.innerHTML = state.shop.filter(function(i){return !q||i.name.toLowerCase().includes(q);}).map(function(i){
+  var q=(($("#shop-search")||{}).value||"").toLowerCase(); list.innerHTML = state.shop.filter(function(i){return !q||i.name.toLowerCase().includes(q)||(window.kv34ProductName&&window.kv34ProductName(i.name).toLowerCase().includes(q));}).map(function(i){
     return '<li class="shop-item'+(i.done?" done":"")+'">'
       +'<label><input type="checkbox" data-shop-toggle="'+esc(i.id)+'"'+(i.done?" checked":"")+'>'
       +'<button type="button" class="shop-thumb'+(shopPhotoPending[i.id]?" searching":"")+'" data-shop-photo="'+esc(i.id)+'" aria-label="Фото товару: '+esc(i.name)+'. Натисни, щоб обрати інше">'+shopThumbHtml(i)+'</button><span><span class="name">'+esc(i.name)+'</span>'
@@ -3069,6 +3104,655 @@ refreshStatus();
     }, rnd(3000,4000));
   }
   schedule(rnd(4000,10000));
+})();
+</script>
+<script>
+/* ===== мова інтерфейсу: українська / польська / російська / англійська =====
+   Переклад тільки для показу: оригінальні написи і назви товарів у базі
+   не змінюються. Вибір мови зберігається на пристрої. */
+(function(){
+"use strict";
+var LANG_KEY="kvartira34-lang-v1";
+var LANGS=["uk","pl","ru","en"];
+var lang="uk";
+try{ var saved=localStorage.getItem(LANG_KEY); if(LANGS.indexOf(saved)>=0) lang=saved; }catch(e){}
+
+/* словник написів інтерфейсу: український оригінал -> pl/ru/en */
+var T={
+"Що нового":{pl:"Co nowego",ru:"Что нового",en:"What's new"},
+"Що":{pl:"Co",ru:"Что",en:"What's"},
+"нового":{pl:"nowego",ru:"нового",en:"new"},
+"Квартира":{pl:"Mieszkanie",ru:"Квартира",en:"Apartment"},
+"Покупки, задачі, прибирання, фото й чат — усе в одному місці.":{pl:"Zakupy, zadania, sprzątanie, zdjęcia i czat — wszystko w jednym miejscu.",ru:"Покупки, задачи, уборка, фото и чат — всё в одном месте.",en:"Shopping, tasks, cleaning, photos and chat — all in one place."},
+"Вийти":{pl:"Wyloguj",ru:"Выйти",en:"Log out"},
+"купити лишилось":{pl:"do kupienia",ru:"осталось купить",en:"left to buy"},
+"задач відкрито":{pl:"otwartych zadań",ru:"открытых задач",en:"open tasks"},
+"Головна":{pl:"Główna",ru:"Главная",en:"Home"},
+"Покупки":{pl:"Zakupy",ru:"Покупки",en:"Shopping"},
+"Завдання":{pl:"Zadania",ru:"Задачи",en:"Tasks"},
+"Чистота":{pl:"Czystość",ru:"Чистота",en:"Cleaning"},
+"Фото":{pl:"Zdjęcia",ru:"Фото",en:"Photos"},
+"Чат":{pl:"Czat",ru:"Чат",en:"Chat"},
+"Розділи":{pl:"Sekcje",ru:"Разделы",en:"Sections"},
+"Хто користується":{pl:"Kto korzysta",ru:"Кто пользуется",en:"Who is using"},
+"⭐ Важливе":{pl:"⭐ Ważne",ru:"⭐ Важное",en:"⭐ Important"},
+"Важливе":{pl:"Ważne",ru:"Важное",en:"Important"},
+"Важливих подій поки немає. Познач покупку чи задачу зірочкою ★ — і вона зʼявиться тут.":{pl:"Nie ma jeszcze ważnych wydarzeń. Oznacz zakup lub zadanie gwiazdką ★ — pojawi się tutaj.",ru:"Важных событий пока нет. Отметь покупку или задачу звёздочкой ★ — и она появится здесь.",en:"No important items yet. Star a purchase or task ★ and it will appear here."},
+"Синхронізація: увійди":{pl:"Synchronizacja: zaloguj się",ru:"Синхронизация: войди",en:"Sync: log in"},
+"Синхронізація: офлайн":{pl:"Synchronizacja: offline",ru:"Синхронизация: офлайн",en:"Sync: offline"},
+"Синхронізація: помилка доступу":{pl:"Synchronizacja: błąd dostępu",ru:"Синхронизация: ошибка доступа",en:"Sync: access error"},
+"Синхронізація…":{pl:"Synchronizacja…",ru:"Синхронизация…",en:"Syncing…"},
+"Підключення…":{pl:"Łączenie…",ru:"Подключение…",en:"Connecting…"},
+"Онлайн · синхронізовано":{pl:"Online · zsynchronizowano",ru:"Онлайн · синхронизировано",en:"Online · synced"},
+"Офлайн · дані на пристрої":{pl:"Offline · dane na urządzeniu",ru:"Офлайн · данные на устройстве",en:"Offline · data on device"},
+"Сповіщення: увімк.":{pl:"Powiadomienia: wł.",ru:"Уведомления: вкл.",en:"Notifications: on"},
+"Сповіщення: вимк.":{pl:"Powiadomienia: wył.",ru:"Уведомления: выкл.",en:"Notifications: off"},
+"Сповіщення увімкнено":{pl:"Powiadomienia włączone",ru:"Уведомления включены",en:"Notifications on"},
+"Сповіщення вимкнено":{pl:"Powiadomienia wyłączone",ru:"Уведомления выключены",en:"Notifications off"},
+"потрібен APK":{pl:"potrzebny APK",ru:"нужен APK",en:"APK required"},
+"реєстрація…":{pl:"rejestracja…",ru:"регистрация…",en:"registering…"},
+"очікую токен…":{pl:"czekam na token…",ru:"жду токен…",en:"waiting for token…"},
+"помилка токена":{pl:"błąd tokenu",ru:"ошибка токена",en:"token error"},
+"помилка збереження":{pl:"błąd zapisu",ru:"ошибка сохранения",en:"save error"},
+"увімкнено ✓":{pl:"włączone ✓",ru:"включено ✓",en:"on ✓"},
+"Список покупок":{pl:"Lista zakupów",ru:"Список покупок",en:"Shopping list"},
+"На цей тиждень • оновлено сьогодні":{pl:"Na ten tydzień • zaktualizowano dziś",ru:"На эту неделю • обновлено сегодня",en:"For this week • updated today"},
+"товарів":{pl:"produktów",ru:"товаров",en:"items"},
+"у списку":{pl:"na liście",ru:"в списке",en:"on the list"},
+"куплено":{pl:"kupione",ru:"куплено",en:"bought"},
+"🔍 Пошук товару...":{pl:"🔍 Szukaj produktu...",ru:"🔍 Поиск товара...",en:"🔍 Search items..."},
+"Що купити?":{pl:"Co kupić?",ru:"Что купить?",en:"What to buy?"},
+"К-сть":{pl:"Ilość",ru:"Кол-во",en:"Qty"},
+"Додати":{pl:"Dodaj",ru:"Добавить",en:"Add"},
+"Коментар до покупки (необовʼязково)":{pl:"Komentarz do zakupu (opcjonalnie)",ru:"Комментарий к покупке (необязательно)",en:"Comment on the item (optional)"},
+"Поки порожньо. Додай першу покупку вище.":{pl:"Na razie pusto. Dodaj pierwszy zakup powyżej.",ru:"Пока пусто. Добавь первую покупку выше.",en:"Empty for now. Add the first item above."},
+"Прибрати куплене":{pl:"Usuń kupione",ru:"Убрать купленное",en:"Clear bought"},
+"Додай, що треба купити, і відмічай куплене.":{pl:"Dodaj, co trzeba kupić, i odhaczaj kupione.",ru:"Добавь, что нужно купить, и отмечай купленное.",en:"Add what you need to buy and tick off what's bought."},
+"Купленого ще немає":{pl:"Nie ma jeszcze kupionych",ru:"Купленного ещё нет",en:"Nothing bought yet"},
+"Фото товару":{pl:"Zdjęcie produktu",ru:"Фото товара",en:"Item photo"},
+"Шукаю фото…":{pl:"Szukam zdjęcia…",ru:"Ищу фото…",en:"Searching for a photo…"},
+"Скинути фото":{pl:"Resetuj zdjęcie",ru:"Сбросить фото",en:"Reset photo"},
+"Закрити":{pl:"Zamknij",ru:"Закрыть",en:"Close"},
+"Фото не знайшлося — лишиться емодзі або вшите фото.":{pl:"Nie znaleziono zdjęcia — zostanie emoji lub wbudowane zdjęcie.",ru:"Фото не нашлось — останется эмодзи или встроенное фото.",en:"No photo found — the emoji or built-in photo will stay."},
+"Не вдалося знайти фото. Спробуй пізніше.":{pl:"Nie udało się znaleźć zdjęcia. Spróbuj później.",ru:"Не удалось найти фото. Попробуй позже.",en:"Couldn't find a photo. Try again later."},
+"Фото товару оновлено":{pl:"Zdjęcie produktu zaktualizowane",ru:"Фото товара обновлено",en:"Item photo updated"},
+"Нова задача":{pl:"Nowe zadanie",ru:"Новая задача",en:"New task"},
+"З виконавцем, датою і коментарем.":{pl:"Z wykonawcą, datą i komentarzem.",ru:"С исполнителем, датой и комментарием.",en:"With an assignee, date and comment."},
+"Задача":{pl:"Zadanie",ru:"Задача",en:"Task"},
+"Що треба зробити?":{pl:"Co trzeba zrobić?",ru:"Что нужно сделать?",en:"What needs to be done?"},
+"ВСІ":{pl:"WSZYSCY",ru:"ВСЕ",en:"ALL"},
+"Виконавець":{pl:"Wykonawca",ru:"Исполнитель",en:"Assignee"},
+"Дата":{pl:"Data",ru:"Дата",en:"Date"},
+"Коментар до задачі":{pl:"Komentarz do zadania",ru:"Комментарий к задаче",en:"Task comment"},
+"Деталі, уточнення, посилання… (необовʼязково)":{pl:"Szczegóły, doprecyzowanie, linki… (opcjonalnie)",ru:"Детали, уточнения, ссылки… (необязательно)",en:"Details, notes, links… (optional)"},
+"Створити задачу":{pl:"Utwórz zadanie",ru:"Создать задачу",en:"Create task"},
+"Задач поки немає. Створи першу вище.":{pl:"Nie ma jeszcze zadań. Utwórz pierwsze powyżej.",ru:"Задач пока нет. Создай первую выше.",en:"No tasks yet. Create the first one above."},
+"Напиши назву задачі":{pl:"Wpisz nazwę zadania",ru:"Напиши название задачи",en:"Enter a task title"},
+"Задачу створено":{pl:"Zadanie utworzone",ru:"Задача создана",en:"Task created"},
+"Коментарів ще немає.":{pl:"Nie ma jeszcze komentarzy.",ru:"Комментариев ещё нет.",en:"No comments yet."},
+"Новий коментар":{pl:"Nowy komentarz",ru:"Новый комментарий",en:"New comment"},
+"Позначити задачу важливою":{pl:"Oznacz zadanie jako ważne",ru:"Отметить задачу важной",en:"Mark task as important"},
+"Видалити задачу":{pl:"Usuń zadanie",ru:"Удалить задачу",en:"Delete task"},
+"прострочено":{pl:"po terminie",ru:"просрочено",en:"overdue"},
+"Прибирання":{pl:"Sprzątanie",ru:"Уборка",en:"Cleaning"},
+"прибирає спільні зони":{pl:"sprząta wspólne strefy",ru:"убирает общие зоны",en:"cleans the shared areas"},
+"Наступний тиждень":{pl:"Następny tydzień",ru:"Следующая неделя",en:"Next week"},
+"✓ Позначити готово":{pl:"✓ Oznacz jako gotowe",ru:"✓ Отметить готово",en:"✓ Mark as done"},
+"Черга: Ігор → Славік → Даня і Настя":{pl:"Kolejka: Ігор → Славік → Даня i Настя",ru:"Очередь: Ігор → Славік → Даня и Настя",en:"Rotation: Ігор → Славік → Даня and Настя"},
+"Даня і Настя":{pl:"Даня i Настя",ru:"Даня и Настя",en:"Даня and Настя"},
+"Відмітку про прибирання знято":{pl:"Cofnięto oznaczenie sprzątania",ru:"Отметка об уборке снята",en:"Cleaning mark removed"},
+"Готово, прибрано ✓":{pl:"Gotowe, posprzątane ✓",ru:"Готово, убрано ✓",en:"Done, cleaned ✓"},
+"Фотогалерея":{pl:"Galeria zdjęć",ru:"Фотогалерея",en:"Photo gallery"},
+"Додавай фото з телефона або компʼютера.":{pl:"Dodaj zdjęcia z telefonu lub komputera.",ru:"Добавляй фото с телефона или компьютера.",en:"Add photos from your phone or computer."},
+"📸 Додати фото":{pl:"📸 Dodaj zdjęcie",ru:"📸 Добавить фото",en:"📸 Add photo"},
+"Додати фото":{pl:"Dodaj zdjęcie",ru:"Добавить фото",en:"Add photo"},
+"Фото поки немає.":{pl:"Nie ma jeszcze zdjęć.",ru:"Фото пока нет.",en:"No photos yet."},
+"Обери файли-зображення":{pl:"Wybierz pliki graficzne",ru:"Выбери файлы-изображения",en:"Choose image files"},
+"Обери файл-зображення":{pl:"Wybierz plik graficzny",ru:"Выбери файл-изображение",en:"Choose an image file"},
+"Фото завелике навіть після стиснення і не відправилося":{pl:"Zdjęcie jest za duże nawet po kompresji i nie zostało wysłane",ru:"Фото слишком большое даже после сжатия и не отправилось",en:"The photo is too large even after compression and wasn't sent"},
+"Не вдалося прочитати фото":{pl:"Nie udało się odczytać zdjęcia",ru:"Не удалось прочитать фото",en:"Couldn't read the photo"},
+"Перегляд фото":{pl:"Podgląd zdjęcia",ru:"Просмотр фото",en:"Photo preview"},
+"Скачати фото":{pl:"Pobierz zdjęcie",ru:"Скачать фото",en:"Download photo"},
+"Закрити фото":{pl:"Zamknij zdjęcie",ru:"Закрыть фото",en:"Close photo"},
+"Видалити":{pl:"Usuń",ru:"Удалить",en:"Delete"},
+"Ти дійсно хочеш видалити це фото?":{pl:"Czy na pewno chcesz usunąć to zdjęcie?",ru:"Ты действительно хочешь удалить это фото?",en:"Do you really want to delete this photo?"},
+"Так":{pl:"Tak",ru:"Да",en:"Yes"},
+"Ні":{pl:"Nie",ru:"Нет",en:"No"},
+"Повідомлення підписуються твоїм імʼям і одразу зʼявляються в інших користувачів.":{pl:"Wiadomości są podpisane Twoim imieniem i od razu pojawiają się u innych użytkowników.",ru:"Сообщения подписываются твоим именем и сразу появляются у других пользователей.",en:"Messages are signed with your name and appear for other users right away."},
+"Напиши перше повідомлення.":{pl:"Napisz pierwszą wiadomość.",ru:"Напиши первое сообщение.",en:"Write the first message."},
+"Повідомлення…":{pl:"Wiadomość…",ru:"Сообщение…",en:"Message…"},
+"Емодзі":{pl:"Emoji",ru:"Эмодзи",en:"Emoji"},
+"Панель емодзі":{pl:"Panel emoji",ru:"Панель эмодзи",en:"Emoji panel"},
+"Записати голосове повідомлення":{pl:"Nagraj wiadomość głosową",ru:"Записать голосовое сообщение",en:"Record a voice message"},
+"Надіслати повідомлення":{pl:"Wyślij wiadomość",ru:"Отправить сообщение",en:"Send message"},
+"Скасувати запис":{pl:"Anuluj nagrywanie",ru:"Отменить запись",en:"Cancel recording"},
+"Відправити голосове повідомлення":{pl:"Wyślij wiadomość głosową",ru:"Отправить голосовое сообщение",en:"Send voice message"},
+"🔴 Запис…":{pl:"🔴 Nagrywanie…",ru:"🔴 Запись…",en:"🔴 Recording…"},
+"Камера":{pl:"Aparat",ru:"Камера",en:"Camera"},
+"Галерея":{pl:"Galeria",ru:"Галерея",en:"Gallery"},
+"Скасувати":{pl:"Anuluj",ru:"Отменить",en:"Cancel"},
+"Сьогодні":{pl:"Dzisiaj",ru:"Сегодня",en:"Today"},
+"Вчора":{pl:"Wczoraj",ru:"Вчера",en:"Yesterday"},
+"Пауза":{pl:"Pauza",ru:"Пауза",en:"Pause"},
+"Відтворити голосове повідомлення":{pl:"Odtwórz wiadomość głosową",ru:"Воспроизвести голосовое сообщение",en:"Play voice message"},
+"🎤 Голосове повідомлення":{pl:"🎤 Wiadomość głosowa",ru:"🎤 Голосовое сообщение",en:"🎤 Voice message"},
+"📷 Фото":{pl:"📷 Zdjęcie",ru:"📷 Фото",en:"📷 Photo"},
+"Запис голосових повідомлень не підтримується на цьому пристрої":{pl:"Nagrywanie wiadomości głosowych nie jest obsługiwane na tym urządzeniu",ru:"Запись голосовых сообщений не поддерживается на этом устройстве",en:"Voice recording isn't supported on this device"},
+"Запис порожній — спробуй ще раз":{pl:"Nagranie jest puste — spróbuj jeszcze raz",ru:"Запись пустая — попробуй ещё раз",en:"The recording is empty — try again"},
+"Голосове повідомлення завелике для відправки. Запиши коротше повідомлення.":{pl:"Wiadomość głosowa jest za duża do wysłania. Nagraj krótszą.",ru:"Голосовое сообщение слишком большое для отправки. Запиши короче.",en:"The voice message is too large to send. Record a shorter one."},
+"Не вдалося підготувати голосове повідомлення":{pl:"Nie udało się przygotować wiadomości głosowej",ru:"Не удалось подготовить голосовое сообщение",en:"Couldn't prepare the voice message"},
+"Не вдалося почати запис голосового повідомлення":{pl:"Nie udało się rozpocząć nagrywania wiadomości głosowej",ru:"Не удалось начать запись голосового сообщения",en:"Couldn't start recording the voice message"},
+"Досягнуто максимальну тривалість голосового повідомлення — 1 хвилину":{pl:"Osiągnięto maksymalną długość wiadomości głosowej — 1 minutę",ru:"Достигнута максимальная длительность голосового сообщения — 1 минута",en:"Maximum voice message length reached — 1 minute"},
+"Немає доступу до мікрофона. Дозволь мікрофон у налаштуваннях програми або браузера.":{pl:"Brak dostępu do mikrofonu. Zezwól na mikrofon w ustawieniach aplikacji lub przeglądarki.",ru:"Нет доступа к микрофону. Разреши микрофон в настройках программы или браузера.",en:"No microphone access. Allow the microphone in the app or browser settings."},
+"Не вдалося відтворити голосове повідомлення":{pl:"Nie udało się odtworzyć wiadomości głosowej",ru:"Не удалось воспроизвести голосовое сообщение",en:"Couldn't play the voice message"},
+"Нова покупка":{pl:"Nowy zakup",ru:"Новая покупка",en:"New purchase"},
+"Найновіше":{pl:"Najnowsze",ru:"Самое новое",en:"Latest"},
+"Мова програми":{pl:"Język aplikacji",ru:"Язык программы",en:"App language"},
+"Перемикач мови":{pl:"Przełącznik języka",ru:"Переключатель языка",en:"Language switcher"},
+"— на головному екрані, значок 🌐 під кнопкою «Що нового» — українська, польська, російська й англійська.":{pl:"— na ekranie głównym, ikona 🌐 pod przyciskiem „Co nowego” — ukraiński, polski, rosyjski i angielski.",ru:"— на главном экране, значок 🌐 под кнопкой «Что нового» — украинский, польский, русский и английский.",en:"— on the home screen, the 🌐 icon under the “What's new” button — Ukrainian, Polish, Russian and English."},
+"Назви товарів теж перекладаються":{pl:"Nazwy produktów też są tłumaczone",ru:"Названия товаров тоже переводятся",en:"Item names are translated too"},
+"— у списку покупок назви показуються вибраною мовою, оригінали в базі не змінюються.":{pl:"— na liście zakupów nazwy pokazują się w wybranym języku, oryginały w bazie się nie zmieniają.",ru:"— в списке покупок названия показываются на выбранном языке, оригиналы в базе не меняются.",en:"— shopping list names show in the chosen language, the originals in the database don't change."},
+"Фото товарів знаходяться самі":{pl:"Zdjęcia produktów znajdują się same",ru:"Фото товаров находятся сами",en:"Item photos find themselves"},
+"Програма на весь екран":{pl:"Aplikacja na cały ekran",ru:"Программа на весь экран",en:"Full-screen app"},
+"Дизайн під телефон":{pl:"Design pod telefon",ru:"Дизайн под телефон",en:"Design for the phone"},
+"Фото мийного засобу":{pl:"Zdjęcie płynu do naczyń",ru:"Фото моющего средства",en:"Dish soap photo"},
+"Більші фото товарів":{pl:"Większe zdjęcia produktów",ru:"Большие фото товаров",en:"Bigger item photos"},
+"Фото товарів у покупках":{pl:"Zdjęcia produktów w zakupach",ru:"Фото товаров в покупках",en:"Item photos in shopping"},
+"Графік прибирання":{pl:"Grafik sprzątania",ru:"График уборки",en:"Cleaning schedule"},
+"Push без вібрації — новий канал":{pl:"Push bez wibracji — nowy kanał",ru:"Push без вибрации — новый канал",en:"Push without vibration — new channel"},
+"Push повністю без вібрації":{pl:"Push całkowicie bez wibracji",ru:"Push полностью без вибрации",en:"Push fully without vibration"},
+"Коти на фоні":{pl:"Koty w tle",ru:"Коты на фоне",en:"Cats in the background"},
+"Push без вібрації — виправлено":{pl:"Push bez wibracji — poprawiono",ru:"Push без вибрации — исправлено",en:"Push without vibration — fixed"},
+"Push без вібрації":{pl:"Push bez wibracji",ru:"Push без вибрации",en:"Push without vibration"},
+"Камера в чаті":{pl:"Aparat w czacie",ru:"Камера в чате",en:"Camera in chat"},
+"Новий чат":{pl:"Nowy czat",ru:"Новый чат",en:"New chat"},
+"Нова галерея фото":{pl:"Nowa galeria zdjęć",ru:"Новая галерея фото",en:"New photo gallery"},
+"Чисті екрани і виконавці":{pl:"Czyste ekrany i wykonawcy",ru:"Чистые экраны и исполнители",en:"Clean screens and assignees"},
+"Коментарі до покупок":{pl:"Komentarze do zakupów",ru:"Комментарии к покупкам",en:"Comments on purchases"},
+"Новий головний екран":{pl:"Nowy ekran główny",ru:"Новый главный экран",en:"New home screen"},
+"Push і доступ до телефона":{pl:"Push i dostęp do telefonu",ru:"Push и доступ к телефону",en:"Push and phone access"},
+"Сповіщення в програмі":{pl:"Powiadomienia w aplikacji",ru:"Уведомления в программе",en:"Notifications in the app"},
+"Темний дизайн":{pl:"Ciemny design",ru:"Тёмный дизайн",en:"Dark design"},
+"Акаунти і синхронізація":{pl:"Konta i synchronizacja",ru:"Аккаунты и синхронизация",en:"Accounts and sync"},
+"Увійди або зареєструйся, щоб користуватись програмою. Реєстрація — один раз для цього пристрою.":{pl:"Zaloguj się lub zarejestruj, aby korzystać z aplikacji. Rejestracja — raz dla tego urządzenia.",ru:"Войди или зарегистрируйся, чтобы пользоваться программой. Регистрация — один раз для этого устройства.",en:"Log in or register to use the app. Registration is once for this device."},
+"Перевіряємо вхід…":{pl:"Sprawdzamy logowanie…",ru:"Проверяем вход…",en:"Checking sign-in…"},
+"Вхід або реєстрація":{pl:"Logowanie lub rejestracja",ru:"Вход или регистрация",en:"Log in or register"},
+"Вхід":{pl:"Logowanie",ru:"Вход",en:"Log in"},
+"Реєстрація":{pl:"Rejestracja",ru:"Регистрация",en:"Register"},
+"Імʼя":{pl:"Imię",ru:"Имя",en:"Name"},
+"Як тебе звати?":{pl:"Jak masz na imię?",ru:"Как тебя зовут?",en:"What's your name?"},
+"Пароль":{pl:"Hasło",ru:"Пароль",en:"Password"},
+"Мінімум 6 символів":{pl:"Minimum 6 znaków",ru:"Минимум 6 символов",en:"At least 6 characters"},
+"Увійти":{pl:"Zaloguj się",ru:"Войти",en:"Log in"},
+"Зареєструватись":{pl:"Zarejestruj się",ru:"Зарегистрироваться",en:"Register"},
+"або":{pl:"lub",ru:"или",en:"or"},
+"Увійти через Gmail":{pl:"Zaloguj przez Gmail",ru:"Войти через Gmail",en:"Log in with Gmail"},
+"Сесія зберігається на пристрої — наступного разу вхід не питатиме.":{pl:"Sesja jest zapisana na urządzeniu — następnym razem nie zapyta o logowanie.",ru:"Сессия сохраняется на устройстве — в следующий раз вход не спросит.",en:"The session is saved on this device — it won't ask to log in next time."},
+"Користувач":{pl:"Użytkownik",ru:"Пользователь",en:"User"},
+"Введи своє імʼя.":{pl:"Wpisz swoje imię.",ru:"Введи своё имя.",en:"Enter your name."},
+"Введи email.":{pl:"Wpisz email.",ru:"Введи email.",en:"Enter your email."},
+"Введи пароль.":{pl:"Wpisz hasło.",ru:"Введи пароль.",en:"Enter your password."},
+"Пароль закороткий — треба мінімум 6 символів.":{pl:"Hasło jest za krótkie — trzeba minimum 6 znaków.",ru:"Пароль слишком короткий — нужно минимум 6 символов.",en:"The password is too short — at least 6 characters are required."},
+"Невірний формат email. Перевір адресу і спробуй ще раз.":{pl:"Nieprawidłowy format email. Sprawdź adres i spróbuj jeszcze raz.",ru:"Неверный формат email. Проверь адрес и попробуй ещё раз.",en:"Invalid email format. Check the address and try again."},
+"Невірний email або пароль. Якщо акаунта ще немає — обери «Реєстрація» вище.":{pl:"Nieprawidłowy email lub hasło. Jeśli nie ma jeszcze konta — wybierz „Rejestracja” powyżej.",ru:"Неверный email или пароль. Если аккаунта ещё нет — выбери «Регистрация» выше.",en:"Wrong email or password. If you don't have an account yet, choose “Register” above."},
+"Цей email уже зареєстрований. Обери «Вхід» і введи свій пароль.":{pl:"Ten email jest już zarejestrowany. Wybierz „Logowanie” i wpisz swoje hasło.",ru:"Этот email уже зарегистрирован. Выбери «Вход» и введи свой пароль.",en:"This email is already registered. Choose “Log in” and enter your password."},
+"Немає звʼязку з сервером входу. Перевір інтернет і спробуй ще раз.":{pl:"Brak połączenia z serwerem logowania. Sprawdź internet i spróbuj jeszcze raz.",ru:"Нет связи с сервером входа. Проверь интернет и попробуй ещё раз.",en:"No connection to the sign-in server. Check the internet and try again."},
+"Забагато спроб входу. Зачекай трохи і спробуй ще раз.":{pl:"Za dużo prób logowania. Poczekaj chwilę i spróbuj jeszcze raz.",ru:"Слишком много попыток входа. Подожди немного и попробуй ещё раз.",en:"Too many sign-in attempts. Wait a bit and try again."},
+"Вхід за email ще не увімкнено в налаштуваннях Firebase. Спробуй «Увійти через Gmail».":{pl:"Logowanie przez email nie jest jeszcze włączone w ustawieniach Firebase. Spróbuj „Zaloguj przez Gmail”.",ru:"Вход по email ещё не включён в настройках Firebase. Попробуй «Войти через Gmail».",en:"Email sign-in isn't enabled in the Firebase settings yet. Try “Log in with Gmail”."},
+"Цю адресу сайту ще не додано в дозволені домени Firebase, тому вхід через Gmail тут заблоковано. Увійди за email і паролем.":{pl:"Ten adres strony nie jest jeszcze dodany do dozwolonych domen Firebase, więc logowanie przez Gmail jest tu zablokowane. Zaloguj się przez email i hasło.",ru:"Этот адрес сайта ещё не добавлен в разрешённые домены Firebase, поэтому вход через Gmail здесь заблокирован. Войди по email и паролю.",en:"This site address isn't in Firebase's allowed domains yet, so Gmail sign-in is blocked here. Log in with email and password."},
+"Google блокує вхід через Gmail усередині застосунку. Увійди за email і паролем — це працює так само.":{pl:"Google blokuje logowanie przez Gmail wewnątrz aplikacji. Zaloguj się przez email i hasło — działa tak samo.",ru:"Google блокирует вход через Gmail внутри приложения. Войди по email и паролю — это работает так же.",en:"Google blocks Gmail sign-in inside the app. Log in with email and password — it works the same."},
+"Вікно входу Google було закрито. Спробуй ще раз або увійди за email і паролем.":{pl:"Okno logowania Google zostało zamknięte. Spróbuj jeszcze raz lub zaloguj się przez email i hasło.",ru:"Окно входа Google было закрыто. Попробуй ещё раз или войди по email и паролю.",en:"The Google sign-in window was closed. Try again or log in with email and password."},
+"Цей email уже зареєстрований іншим способом. Увійди за email і паролем.":{pl:"Ten email jest już zarejestrowany inną metodą. Zaloguj się przez email i hasło.",ru:"Этот email уже зарегистрирован другим способом. Войди по email и паролю.",en:"This email is already registered another way. Log in with email and password."},
+"Не вдалося завантажити сервіс входу. Перевір інтернет і перезапусти програму.":{pl:"Nie udało się załadować usługi logowania. Sprawdź internet i uruchom aplikację ponownie.",ru:"Не удалось загрузить сервис входа. Проверь интернет и перезапусти программу.",en:"Couldn't load the sign-in service. Check the internet and restart the app."},
+"Доступна нова версія":{pl:"Dostępna jest nowa wersja",ru:"Доступна новая версия",en:"A new version is available"},
+"Оновити":{pl:"Aktualizuj",ru:"Обновить",en:"Update"},
+"Оновлення…":{pl:"Aktualizacja…",ru:"Обновление…",en:"Updating…"},
+"Оновлення обовʼязкове — без нього застосунок не продовжить роботу":{pl:"Aktualizacja jest obowiązkowa — bez niej aplikacja nie będzie działać dalej",ru:"Обновление обязательное — без него приложение не продолжит работу",en:"The update is required — the app won't continue without it"},
+"Вийшла нова версія застосунку. Натисни «Оновити», щоб продовжити.":{pl:"Wyszła nowa wersja aplikacji. Naciśnij „Aktualizuj”, aby kontynuować.",ru:"Вышла новая версия приложения. Нажми «Обновить», чтобы продолжить.",en:"A new version of the app is out. Tap “Update” to continue."},
+"Нова версія сама запропонує оновитись при вході в застосунок.":{pl:"Nowa wersja sama zaproponuje aktualizację przy wejściu do aplikacji.",ru:"Новая версия сама предложит обновиться при входе в приложение.",en:"The new version will offer to update itself when you open the app."},
+"Добре":{pl:"Dobrze",ru:"Хорошо",en:"OK"},
+"Сховище пристрою переповнене — нові дані можуть не зберегтися":{pl:"Pamięć urządzenia jest pełna — nowe dane mogą się nie zapisać",ru:"Хранилище устройства переполнено — новые данные могут не сохраниться",en:"Device storage is full — new data may not be saved"},
+"Немає доступу до синхронізації. Перевір правила Firestore для kvartira34.":{pl:"Brak dostępu do synchronizacji. Sprawdź reguły Firestore dla kvartira34.",ru:"Нет доступа к синхронизации. Проверь правила Firestore для kvartira34.",en:"No sync access. Check the Firestore rules for kvartira34."},
+"Помилка синхронізації. Дані лишаються на пристрої.":{pl:"Błąd synchronizacji. Dane zostają na urządzeniu.",ru:"Ошибка синхронизации. Данные остаются на устройстве.",en:"Sync error. The data stays on this device."},
+"Push: телефон не дав токен сповіщень. Онови APK до останньої версії і відкрий програму ще раз.":{pl:"Push: telefon nie dał tokenu powiadomień. Zaktualizuj APK do najnowszej wersji i otwórz aplikację jeszcze raz.",ru:"Push: телефон не дал токен уведомлений. Обнови APK до последней версии и открой программу ещё раз.",en:"Push: the phone didn't provide a notification token. Update the APK to the latest version and open the app again."},
+"Мову змінено":{pl:"Zmieniono język",ru:"Язык изменён",en:"Language changed"}
+};
+
+/* місяці для дат */
+var MONTHS={
+"січня":{pl:"stycznia",ru:"января",en:"January"},
+"лютого":{pl:"lutego",ru:"февраля",en:"February"},
+"березня":{pl:"marca",ru:"марта",en:"March"},
+"квітня":{pl:"kwietnia",ru:"апреля",en:"April"},
+"травня":{pl:"maja",ru:"мая",en:"May"},
+"червня":{pl:"czerwca",ru:"июня",en:"June"},
+"липня":{pl:"lipca",ru:"июля",en:"July"},
+"серпня":{pl:"sierpnia",ru:"августа",en:"August"},
+"вересня":{pl:"września",ru:"сентября",en:"September"},
+"жовтня":{pl:"października",ru:"октября",en:"October"},
+"листопада":{pl:"listopada",ru:"ноября",en:"November"},
+"грудня":{pl:"grudnia",ru:"декабря",en:"December"}
+};
+function trDates(s){
+  if(lang==="uk") return s;
+  return s.replace(/(січня|лютого|березня|квітня|травня|червня|липня|серпня|вересня|жовтня|листопада|грудня)/g,
+    function(m){ return MONTHS[m][lang]; });
+}
+
+/* ===== назви товарів: словник частих покупок, переклад тільки для показу =====
+   [регулярка назви, українська, польська, російська, англійська] */
+var PRODUCTS=[
+[/зубн(а|ая|ой)?\s*паст|pasta do zębów|toothpaste/i,"Зубна паста","Pasta do zębów","Зубная паста","Toothpaste"],
+[/зубн(а|ая|ой)?\s*(щіт|щет)|szczoteczka|toothbrush/i,"Зубна щітка","Szczoteczka do zębów","Зубная щётка","Toothbrush"],
+[/туалетн(ий|ая|ой)?\s*папір|туалетная бумага|papier toaletowy|toilet paper/i,"Туалетний папір","Papier toaletowy","Туалетная бумага","Toilet paper"],
+[/миюч|мийний|моющ|фейрі|fairy|засіб для посуд|средство для посуд|płyn do naczyń|dish soap/i,"Засіб для миття посуду","Płyn do mycia naczyń","Средство для мытья посуды","Dish soap"],
+[/пральн(ий|ый)?\s*порошок|стиральн(ый)? порошок|порошок для прання|proszek do prania|laundry detergent/i,"Пральний порошок","Proszek do prania","Стиральный порошок","Laundry detergent"],
+[/корм.*(кіт|кот|кошк)|котяч(ий|ый) корм|karma dla kota|cat food/i,"Корм для кота","Karma dla kota","Корм для кота","Cat food"],
+[/корм.*(собак|пес|щен)|собач(ий|ый) корм|karma dla psa|dog food/i,"Корм для собаки","Karma dla psa","Корм для собаки","Dog food"],
+[/наповнювач.*(лот|кіт|кот)|наполнитель|żwirek|cat litter/i,"Наповнювач для лотка","Żwirek dla kota","Наполнитель для лотка","Cat litter"],
+[/кисломолочн(ий|ый)?\s*сир|творог|twaróg|cottage cheese/i,"Кисломолочний сир","Twaróg","Творог","Cottage cheese"],
+[/паперов(і|ые)?\s*рушник|бумажные полотенца|ręczniki papierowe|paper towels/i,"Паперові рушники","Ręczniki papierowe","Бумажные полотенца","Paper towels"],
+[/мішк.*пилосос|мешк.*пылесос|worki do odkurzacza|vacuum.*bag/i,"Мішки для пилососа","Worki do odkurzacza","Мешки для пылесоса","Vacuum cleaner bags"],
+[/підстав.*нож|подстав.*нож|stojak na noże|knife stand/i,"Підставка для ножів","Stojak na noże","Подставка для ножей","Knife stand"],
+[/обробн(а|ая)?\s*дошк|разделочн(ая)?\s*доск|deska do krojenia|cutting board/i,"Обробна дошка","Deska do krojenia","Разделочная доска","Cutting board"],
+[/келих|бокал|kieliszk|wine glass/i,"Келихи для вина","Kieliszki do wina","Бокалы для вина","Wine glasses"],
+[/олі[яю]|масло рослинне|подсолнечное масло|olej|sunflower oil|olive oil/i,"Олія","Olej","Растительное масло","Oil"],
+[/молок|mleko|\bmilk\b/i,"Молоко","Mleko","Молоко","Milk"],
+[/хліб|хлеб|батон|булк|chleb|\bbread\b/i,"Хліб","Chleb","Хлеб","Bread"],
+[/яйц|яиц|jajk|\beggs?\b/i,"Яйця","Jajka","Яйца","Eggs"],
+[/сир|сыр|\bser\b|cheese/i,"Сир","Ser","Сыр","Cheese"],
+[/вершкове масло|сливочное масло|\bмасло\b|masło|butter/i,"Масло","Masło","Сливочное масло","Butter"],
+[/сметан|śmietan|sour cream/i,"Сметана","Śmietana","Сметана","Sour cream"],
+[/йогурт|jogurt|yogurt/i,"Йогурт","Jogurt","Йогурт","Yogurt"],
+[/кефір|кефир|kefir/i,"Кефір","Kefir","Кефир","Kefir"],
+[/вершк|сливк|śmietanka|\bcream\b/i,"Вершки","Śmietanka","Сливки","Cream"],
+[/кава|кофе|kawa|coffee/i,"Кава","Kawa","Кофе","Coffee"],
+[/чай|herbat|\btea\b/i,"Чай","Herbata","Чай","Tea"],
+[/цукор|сахар|cukier|sugar/i,"Цукор","Cukier","Сахар","Sugar"],
+[/сіль|соль|\bsól\b|\bsalt\b/i,"Сіль","Sól","Соль","Salt"],
+[/борошно|мука|mąka|flour/i,"Борошно","Mąka","Мука","Flour"],
+[/рис|ryż|\brice\b/i,"Рис","Ryż","Рис","Rice"],
+[/макарон|спагет|паста|makaron|pasta|spaghetti/i,"Макарони","Makaron","Макароны","Pasta"],
+[/гречк|kasza gryczana|buckwheat/i,"Гречка","Kasza gryczana","Гречка","Buckwheat"],
+[/вівсянк|овсянк|płatki owsiane|oatmeal/i,"Вівсянка","Płatki owsiane","Овсянка","Oatmeal"],
+[/курк|куриц|курятин|kurczak|chicken/i,"Курка","Kurczak","Курица","Chicken"],
+[/свинин|wieprzowin|pork/i,"Свинина","Wieprzowina","Свинина","Pork"],
+[/яловичин|говядин|wołowin|beef/i,"Яловичина","Wołowina","Говядина","Beef"],
+[/м['ʼ]яс|мясо|mięso|\bmeat\b/i,"Мʼясо","Mięso","Мясо","Meat"],
+[/лосос|сьомг|семг|łosoś|salmon/i,"Лосось","Łosoś","Лосось","Salmon"],
+[/риб|рыб|\bryba\b|\bfish\b/i,"Риба","Ryba","Рыба","Fish"],
+[/ковбас|колбас|салям|kiełbas|salami|sausage/i,"Ковбаса","Kiełbasa","Колбаса","Sausage"],
+[/сосиск|сардельк|parówk|frankfurter/i,"Сосиски","Parówki","Сосиски","Frankfurters"],
+[/шинк|ветчин|szynk|\bham\b/i,"Шинка","Szynka","Ветчина","Ham"],
+[/помідор|помидор|томат|pomidor|tomato/i,"Помідори","Pomidory","Помидоры","Tomatoes"],
+[/огірк|огурц|ogórk|cucumber/i,"Огірки","Ogórki","Огурцы","Cucumbers"],
+[/картопл|картошк|картофел|ziemniak|potato/i,"Картопля","Ziemniaki","Картошка","Potatoes"],
+[/цибул|\bлук\b|cebul|onion/i,"Цибуля","Cebula","Лук","Onions"],
+[/часник|чеснок|czosnek|garlic/i,"Часник","Czosnek","Чеснок","Garlic"],
+[/моркв|морков|marchew|carrot/i,"Морква","Marchew","Морковь","Carrots"],
+[/капуст|kapust|cabbage/i,"Капуста","Kapusta","Капуста","Cabbage"],
+[/перець|перец|papryk|pepper/i,"Перець","Papryka","Перец","Peppers"],
+[/овоч|овощ|warzyw|vegetable/i,"Овочі","Warzywa","Овощи","Vegetables"],
+[/яблук|яблок|jabłk|apple/i,"Яблука","Jabłka","Яблоки","Apples"],
+[/банан|banana/i,"Банани","Banany","Бананы","Bananas"],
+[/апельсин|pomarańcz|orange/i,"Апельсини","Pomarańcze","Апельсины","Oranges"],
+[/лимон|cytryn|lemon/i,"Лимони","Cytryny","Лимоны","Lemons"],
+[/виноград|winogron|grape/i,"Виноград","Winogrona","Виноград","Grapes"],
+[/полуниц|клубник|truskawk|strawberr/i,"Полуниця","Truskawki","Клубника","Strawberries"],
+[/авокад|awokado|avocado/i,"Авокадо","Awokado","Авокадо","Avocado"],
+[/фрукт|owoc|fruit/i,"Фрукти","Owoce","Фрукты","Fruit"],
+[/шоколад|czekolad|chocolate/i,"Шоколад","Czekolada","Шоколад","Chocolate"],
+[/печив|печень|ciastk|cookie|biscuit/i,"Печиво","Ciastka","Печенье","Cookies"],
+[/цукерк|конфет|cukierk|candy/i,"Цукерки","Cukierki","Конфеты","Candies"],
+[/торт|\btort\b|\bcake\b/i,"Торт","Tort","Торт","Cake"],
+[/морозив|морожен|lody|ice cream/i,"Морозиво","Lody","Мороженое","Ice cream"],
+[/сік|\bсок\b|\bsok\b|juice/i,"Сік","Sok","Сок","Juice"],
+[/вода|\bwoda\b|water/i,"Вода","Woda","Вода","Water"],
+[/пиво|piwo|beer/i,"Пиво","Piwo","Пиво","Beer"],
+[/вино|\bwino\b|wine/i,"Вино","Wino","Вино","Wine"],
+[/лампочк|лампа|ламп|żarówk|lampa|bulb|lamp/i,"Лампа","Lampa","Лампа","Lamp"],
+[/батарейк|батаре|bateri|batter/i,"Батарейки","Baterie","Батарейки","Batteries"],
+[/мило|мыло|mydło|soap/i,"Мило","Mydło","Мыло","Soap"],
+[/шампун|szampon|shampoo/i,"Шампунь","Szampon","Шампунь","Shampoo"],
+[/серветк|салфетк|serwetk|napkin/i,"Серветки","Serwetki","Салфетки","Napkins"],
+[/рушник|полотенц|ręcznik|towel/i,"Рушник","Ręcznik","Полотенце","Towel"],
+[/губк|губка|gąbk|sponge/i,"Губка","Gąbka","Губка","Sponge"],
+[/пакет|torba|\bbag\b/i,"Пакет","Torba","Пакет","Bag"],
+[/ніж|нож|\bnóż\b|knife/i,"Ніж","Nóż","Нож","Knife"],
+[/дошк|доск|deska|board/i,"Дошка","Deska","Доска","Board"],
+[/пилосос|пылесос|odkurzacz|vacuum/i,"Пилосос","Odkurzacz","Пылесос","Vacuum cleaner"],
+[/свічк|свеч|świec|candle/i,"Свічка","Świeca","Свеча","Candle"],
+[/квіт|цвет|kwiat|flower|троянд|\bроз\b|róż|rose/i,"Квіти","Kwiaty","Цветы","Flowers"],
+[/каструл|кастрюл|garnek|\bpot\b/i,"Каструля","Garnek","Кастрюля","Pot"],
+[/сковор|pateln|frying pan/i,"Сковорода","Patelnia","Сковорода","Frying pan"],
+[/тарілк|тарелк|talerz|plate/i,"Тарілка","Talerz","Тарелка","Plate"],
+[/чашк|кружк|kubek|\bcup\b|\bmug\b/i,"Чашка","Kubek","Кружка","Mug"],
+[/ложк|łyżk|spoon/i,"Ложка","Łyżka","Ложка","Spoon"],
+[/виделк|вилк|widelec|fork/i,"Виделка","Widelec","Вилка","Fork"],
+[/мед\b|miód|honey/i,"Мед","Miód","Мёд","Honey"],
+[/горіх|орех|orzech|\bnuts?\b/i,"Горіхи","Orzechy","Орехи","Nuts"],
+[/родзинк|изюм|rodzynk|raisin/i,"Родзинки","Rodzynki","Изюм","Raisins"],
+[/кукурудз|кукуруз|kukurydz|corn/i,"Кукурудза","Kukurydza","Кукуруза","Corn"],
+[/горох|groszek|peas/i,"Горох","Groszek","Горох","Peas"],
+[/квасол|фасол|fasol|beans/i,"Квасоля","Fasola","Фасоль","Beans"],
+[/годинник|\bчас\b|zegar|clock|watch/i,"Годинник","Zegar","Часы","Clock"],
+[/ключ|klucz|\bkeys?\b/i,"Ключі","Klucze","Ключи","Keys"],
+[/замок|kłódk|\block\b/i,"Замок","Kłódka","Замок","Lock"],
+[/книг|книжк|książk|book/i,"Книга","Książka","Книга","Book"],
+[/зошит|тетрад|zeszyt|notebook/i,"Зошит","Zeszyt","Тетрадь","Notebook"],
+[/ручк|długopis|\bpen\b/i,"Ручка","Długopis","Ручка","Pen"],
+[/олівець|карандаш|ołówek|pencil/i,"Олівець","Ołówek","Карандаш","Pencil"]
+];
+var LANG_IDX={uk:1,pl:2,ru:3,en:4};
+/* окремі слова для довгих назв: заміняється тільки слово товару, решта лишається */
+var PRODUCT_WORDS=[
+[/шоколад[а-яёіїєґ]*/i,"Czekolada","Шоколад","Chocolate"],
+[/молок[а-яёіїєґ]*/i,"Mleko","Молоко","Milk"],
+[/хліб[а-яёіїєґ]*|хлеб[а-яёіїєґ]*/i,"Chleb","Хлеб","Bread"],
+[/яйц[а-яёіїєґ]*|яиц[а-яёіїєґ]*/i,"Jajka","Яйца","Eggs"],
+[/сир[а-яёіїєґ]*|сыр[а-яёіїєґ]*/i,"Ser","Сыр","Cheese"],
+[/цукор[а-яёіїєґ]*|сахар[а-яёіїєґ]*/i,"Cukier","Сахар","Sugar"],
+[/кав[а-яёіїєґ]*|кофе/i,"Kawa","Кофе","Coffee"],
+[/чай[а-яёіїєґ]*/i,"Herbata","Чай","Tea"],
+[/курк[а-яёіїєґ]*|куриц[а-яёіїєґ]*/i,"Kurczak","Курица","Chicken"],
+[/помідор[а-яёіїєґ]*|помидор[а-яёіїєґ]*/i,"Pomidory","Помидоры","Tomatoes"],
+[/огірк[а-яёіїєґ]*|огурц[а-яёіїєґ]*/i,"Ogórki","Огурцы","Cucumbers"],
+[/картопл[а-яёіїєґ]*|картошк[а-яёіїєґ]*/i,"Ziemniaki","Картошка","Potatoes"],
+[/яблук[а-яёіїєґ]*|яблок[а-яёіїєґ]*/i,"Jabłka","Яблоки","Apples"],
+[/банан[а-яёіїєґ]*/i,"Banany","Бананы","Bananas"],
+[/лимон[а-яёіїєґ]*/i,"Cytryny","Лимоны","Lemons"],
+[/виноград[а-яёіїєґ]*/i,"Winogrona","Виноград","Grapes"],
+[/печив[а-яёіїєґ]*|печень[а-яёіїєґ]*/i,"Ciastka","Печенье","Cookies"],
+[/цукерк[а-яёіїєґ]*|конфет[а-яёіїєґ]*/i,"Cukierki","Конфеты","Candies"],
+[/морозив[а-яёіїєґ]*|морожен[а-яёіїєґ]*/i,"Lody","Мороженое","Ice cream"],
+[/лампочк[а-яёіїєґ]*|ламп[а-яёіїєґ]*/i,"Lampa","Лампа","Lamp"],
+[/батарейк[а-яёіїєґ]*/i,"Baterie","Батарейки","Batteries"],
+[/мило|мыло/i,"Mydło","Мыло","Soap"],
+[/шампун[а-яёіїєґ]*/i,"Szampon","Шампунь","Shampoo"]
+];
+function capLike(orig,tr){
+  if(!orig||!tr) return tr;
+  var first=orig.replace(/^[^A-Za-zА-Яа-яЁёІіЇїЄєҐґĄąĆćĘęŁłŃńÓóŚśŹźŻż]+/,"").charAt(0);
+  if(first && first===first.toLowerCase() && first!==first.toUpperCase())
+    return tr.charAt(0).toLowerCase()+tr.slice(1);
+  return tr;
+}
+function productName(name){
+  var raw=String(name==null?"":name);
+  if(lang==="uk") return raw; /* українська — назва як написана, без змін */
+  var norm=raw.toLowerCase().replace(/ё/g,"е").replace(/\s+/g," ").trim();
+  if(!norm) return raw;
+  var words=norm.replace(/[«»"“”][^«»"“”]*[«»"“”]/g," ").replace(/[«»"“”]/g," ")
+    .split(/\s+/).filter(function(w){ return w && !/^\d+([.,]\d+)?(кг|г|л|мл|шт|уп)?$/.test(w); });
+  var i,entry;
+  if(words.length<=3){
+    for(i=0;i<PRODUCTS.length;i++){
+      entry=PRODUCTS[i];
+      if(entry[0].test(norm)){
+        var tr=entry[LANG_IDX[lang]];
+        if(/фейрі|fairy/i.test(norm) && !/fairy/i.test(tr)) tr+=" Fairy";
+        return capLike(raw,tr);
+      }
+    }
+    return raw;
+  }
+  if(lang==="uk") return raw;
+  var out=raw;
+  for(i=0;i<PRODUCT_WORDS.length;i++){
+    var w=PRODUCT_WORDS[i];
+    if(w[0].test(out)){
+      var repl=w[LANG_IDX[lang]-1];
+      out=out.replace(w[0],function(m){ return capLike(m,repl); });
+      break;
+    }
+  }
+  return out;
+}
+window.kv34ProductName=productName;
+
+/* динамічні написи з підстановками */
+function trPattern(s){
+  var m;
+  if((m=s.match(/^Куплено (\d+) з (\d+)\.$/))){
+    return {pl:"Kupione "+m[1]+" z "+m[2]+".",ru:"Куплено "+m[1]+" из "+m[2]+".",en:"Bought "+m[1]+" of "+m[2]+"."}[lang]||s;
+  }
+  if((m=s.match(/^(\d+) (подія|події|подій)$/))){
+    return {pl:m[1]+" wydarzeń",ru:m[1]+" событий",en:m[1]+(m[1]==="1"?" item":" items")}[lang]||s;
+  }
+  if((m=s.match(/^Важлива покупка(.*)$/))){
+    var rest=m[1].replace(/ (шт|уп)(?= ·|$)/g,function(u){return " "+({pl:"szt.",ru:"шт",en:"pcs"}[lang]||u.trim());})
+      .replace(/ · додав\(ла\) /,{pl:" · dodał(a) ",ru:" · добавил(а) ",en:" · added by "}[lang]||" · додав(ла) ");
+    return ({pl:"Ważny zakup",ru:"Важная покупка",en:"Important purchase"}[lang]||"Важлива покупка")+rest;
+  }
+  if((m=s.match(/^Важлива задача(.*)$/))){
+    var r2=m[1].replace(/ · до /,{pl:" · do ",ru:" · до ",en:" · by "}[lang]||" · до ")
+               .replace(/ · створив\(ла\) /,{pl:" · utworzył(a) ",ru:" · создал(а) ",en:" · created by "}[lang]||" · створив(ла) ");
+    return ({pl:"Ważne zadanie",ru:"Важная задача",en:"Important task"}[lang]||"Важлива задача")+trDates(r2);
+  }
+  if((m=s.match(/^додав\(ла\) (.+)$/))){
+    return ({pl:"dodał(a) ",ru:"добавил(а) ",en:"added by "}[lang]||"додав(ла) ")+m[1];
+  }
+  if((m=s.match(/^створив\(ла\) (.+)$/))){
+    return ({pl:"utworzył(a) ",ru:"создал(а) ",en:"created by "}[lang]||"створив(ла) ")+m[1];
+  }
+  if((m=s.match(/^Коментарі \((\d+)\)$/))){
+    return ({pl:"Komentarze (",ru:"Комментарии (",en:"Comments ("}[lang]||"Коментарі (")+m[1]+")";
+  }
+  if((m=s.match(/^Коментар від (.+)…$/))){
+    return ({pl:"Komentarz od ",ru:"Комментарий от ",en:"Comment from "}[lang]||"Коментар від ")+m[1]+"…";
+  }
+  if((m=s.match(/^Фото: (.+)$/))){
+    return ({pl:"Zdjęcie: ",ru:"Фото: ",en:"Photo: "}[lang]||"Фото: ")+productName(m[1]);
+  }
+  if((m=s.match(/^Обери фото \((\d+)\):$/))){
+    return ({pl:"Wybierz zdjęcie (",ru:"Выбери фото (",en:"Choose a photo ("}[lang]||"Обери фото (")+m[1]+"):";
+  }
+  if((m=s.match(/^Фото товару: (.+)\. Натисни, щоб обрати інше$/))){
+    return ({pl:"Zdjęcie produktu: ",ru:"Фото товара: ",en:"Item photo: "}[lang]||"Фото товару: ")
+      +productName(m[1])+({pl:". Naciśnij, aby wybrać inne",ru:". Нажми, чтобы выбрать другое",en:". Tap to choose another"}[lang]||". Натисни, щоб обрати інше");
+  }
+  if((m=s.match(/^Позначити важливим: (.+)$/))){
+    return ({pl:"Oznacz jako ważne: ",ru:"Отметить важным: ",en:"Mark as important: "}[lang]||"Позначити важливим: ")+productName(m[1]);
+  }
+  if((m=s.match(/^Видалити (.+)$/)) && lang!=="uk"){
+    return ({pl:"Usuń ",ru:"Удалить ",en:"Delete "}[lang])+productName(m[1]);
+  }
+  if((m=s.match(/^Емодзі (.+)$/))){
+    return ({pl:"Emoji ",ru:"Эмодзи ",en:"Emoji "}[lang]||"Емодзі ")+m[1];
+  }
+  if((m=s.match(/^Прибрано куплене: (\d+)$/))){
+    return ({pl:"Usunięto kupione: ",ru:"Убрано купленное: ",en:"Cleared bought: "}[lang]||"Прибрано куплене: ")+m[1];
+  }
+  if((m=s.match(/^Додаю фото: (\d+)$/))){
+    return ({pl:"Dodaję zdjęcia: ",ru:"Добавляю фото: ",en:"Adding photos: "}[lang]||"Додаю фото: ")+m[1];
+  }
+  if((m=s.match(/^Фото «(.+)» завелике навіть після стиснення і не додалося$/))){
+    return ({pl:"Zdjęcie „",ru:"Фото «",en:"Photo “"}[lang]||"Фото «")+m[1]
+      +({pl:"” jest za duże nawet po kompresji i nie zostało dodane",ru:"» слишком большое даже после сжатия и не добавилось",en:"” is too large even after compression and wasn't added"}[lang]||"» завелике навіть після стиснення і не додалося");
+  }
+  if((m=s.match(/^Фото «(.+)» завелике для синхронізації \(ліміт 1 МБ\) — воно лишиться тільки на цьому пристрої\.$/))){
+    return ({pl:"Zdjęcie „",ru:"Фото «",en:"Photo “"}[lang]||"Фото «")+m[1]
+      +({pl:"” jest za duże do synchronizacji (limit 1 MB) — zostanie tylko na tym urządzeniu.",ru:"» слишком большое для синхронизации (лимит 1 МБ) — оно останется только на этом устройстве.",en:"” is too large to sync (1 MB limit) — it will stay only on this device."}[lang]||"» завелике для синхронізації (ліміт 1 МБ) — воно лишиться тільки на цьому пристрої.");
+  }
+  if((m=s.match(/^Скачую фото «(.+)»$/))){
+    return ({pl:"Pobieram zdjęcie „",ru:"Скачиваю фото «",en:"Downloading photo “"}[lang]||"Скачую фото «")+m[1]
+      +({pl:"”",ru:"»",en:"”"}[lang]||"»");
+  }
+  if((m=s.match(/^(.+) друкує…$/))){
+    return m[1]+({pl:" pisze…",ru:" печатает…",en:" is typing…"}[lang]||" друкує…");
+  }
+  if((m=s.match(/^🎤 (.+) записує голосове…$/))){
+    return "🎤 "+m[1]+({pl:" nagrywa wiadomość głosową…",ru:" записывает голосовое…",en:" is recording a voice message…"}[lang]||" записує голосове…");
+  }
+  if((m=s.match(/^Цього тижня · (.+)$/))){
+    return ({pl:"W tym tygodniu · ",ru:"На этой неделе · ",en:"This week · "}[lang]||"Цього тижня · ")+trDates(m[1]);
+  }
+  if((m=s.match(/^✓ Прибрано( · .+)?$/))){
+    return ({pl:"✓ Posprzątane",ru:"✓ Убрано",en:"✓ Cleaned"}[lang]||"✓ Прибрано")+(m[1]||"");
+  }
+  if((m=s.match(/^Коментар до задачі «(.+)»$/))){
+    return ({pl:"Komentarz do zadania „",ru:"Комментарий к задаче «",en:"Comment on task “"}[lang]||"Коментар до задачі «")+m[1]
+      +({pl:"”",ru:"»",en:"”"}[lang]||"»");
+  }
+  if((m=s.match(/^Не вдалося увійти \((.+)\)\. Спробуй ще раз або увійди іншим способом\.$/))){
+    var code=m[1]==="невідома помилка"
+      ? ({pl:"nieznany błąd",ru:"неизвестная ошибка",en:"unknown error"}[lang]||m[1]) : m[1];
+    return ({pl:"Nie udało się zalogować (",ru:"Не удалось войти (",en:"Couldn't log in ("}[lang]||"Не вдалося увійти (")+code
+      +({pl:"). Spróbuj jeszcze raz lub zaloguj się inaczej.",ru:"). Попробуй ещё раз или войди другим способом.",en:"). Try again or log in another way."}[lang]||"). Спробуй ще раз або увійди іншим способом.");
+  }
+  if((m=s.match(/^Push: не вдалося зберегти токен \((.+)\)\. Повторюю спроби\.$/))){
+    var c2=m[1]==="помилка" ? ({pl:"błąd",ru:"ошибка",en:"error"}[lang]||m[1]) : m[1];
+    return ({pl:"Push: nie udało się zapisać tokenu (",ru:"Push: не удалось сохранить токен (",en:"Push: couldn't save the token ("}[lang]||"Push: не вдалося зберегти токен (")+c2
+      +({pl:"). Ponawiam próby.",ru:"). Повторяю попытки.",en:"). Retrying."}[lang]||"). Повторюю спроби.");
+  }
+  if(s.indexOf(" · Push: ")>=0){
+    var parts=s.split(" · Push: ");
+    return trString(parts[0])+" · Push: "+trString(parts[1]);
+  }
+  if((m=s.match(/^(\d+(?:[.,]\d+)?)\s*(шт|уп|пачк\w*|кг|г|л|мл)$/))){
+    var unit={"шт":{pl:"szt.",ru:"шт",en:"pcs"},"уп":{pl:"opak.",ru:"уп",en:"pack"},
+      "кг":{pl:"kg",ru:"кг",en:"kg"},"г":{pl:"g",ru:"г",en:"g"},
+      "л":{pl:"l",ru:"л",en:"l"},"мл":{pl:"ml",ru:"мл",en:"ml"}}[m[2]];
+    if(unit) return m[1]+" "+(unit[lang]||m[2]);
+    if(/^пачк/.test(m[2])) return m[1]+" "+({pl:"paczka",ru:"пачка",en:"pack"}[lang]||m[2]);
+  }
+  return trDates(s);
+}
+function trString(s){
+  if(lang==="uk"){
+    return s==="ТЕПЕРЬ ТОЧНО РАБОТАЕТ" ? "ТЕПЕР ТОЧНО ПРАЦЮЄ" : s;
+  }
+  var hit=T[s];
+  if(hit && hit[lang]) return hit[lang];
+  if(s==="ТЕПЕРЬ ТОЧНО РАБОТАЕТ")
+    return {pl:"TERAZ NA PEWNO DZIAŁA",en:"NOW IT REALLY WORKS"}[lang]||s;
+  return trPattern(s);
+}
+
+/* переклад DOM: оригінал зберігається, щоб повернення мови все відновило */
+var origText=new WeakMap(), lastText=new WeakMap();
+var origAttr=new WeakMap(), lastAttr=new WeakMap();
+function skipTextNode(node){
+  var el=node.parentElement;
+  if(!el) return true;
+  if(el.closest("script,style,#lang-menu,#lang-btn")) return true;
+  if(el.closest("#user-name,#user-email,#lb-meta,.task-title,.imp-comment")) return true;
+  if(el.closest(".comments .text,.comments .who-line")) return true;
+  if(el.closest(".shop-item .comment")) return true;
+  if(el.closest("#chat-box") && !el.closest(".chat-date")) return true;
+  if(el.closest(".notify") && !el.closest(".notify b")) return true;
+  if(el.closest(".whatsnew-feed") && !el.closest(".update-badge,.update-date,.update-head h3,.whatsnew-list .i18n")) return true;
+  var imp=el.closest(".imp-title");
+  if(imp){
+    var row=el.closest("[data-imp-go]");
+    if(!row || row.dataset.impGo!=="shop") return true;
+  }
+  return false;
+}
+function translateTextNode(node){
+  var cur=node.nodeValue;
+  if(cur==null || !/\S/.test(cur)) return;
+  if(skipTextNode(node)) return;
+  var rec=origText.get(node);
+  if(rec===undefined || (lastText.get(node)!==undefined && cur!==lastText.get(node))){
+    rec=cur; origText.set(node,rec);
+  }
+  var lead=rec.match(/^\s*/)[0], trail=rec.match(/\s*$/)[0];
+  var core=rec.trim();
+  var el=node.parentElement, out;
+  if(el && (el.closest(".shop-item .name") || el.closest(".imp-title")))
+    out=productName(core);
+  else
+    out=trString(core);
+  var next=lead+out+trail;
+  lastText.set(node,next);
+  if(cur!==next) node.nodeValue=next;
+}
+var ATTRS=["placeholder","title","aria-label"];
+function translateAttrs(el){
+  if(!el.getAttribute) return;
+  if(el.closest && el.closest("#lang-menu,#lang-btn")) return;
+  ATTRS.forEach(function(attr){
+    var cur=el.getAttribute(attr);
+    if(cur==null || !/\S/.test(cur)) return;
+    var om=origAttr.get(el), lm=lastAttr.get(el);
+    if(!om){ om={}; origAttr.set(el,om); }
+    if(!lm){ lm={}; lastAttr.set(el,lm); }
+    if(om[attr]===undefined || (lm[attr]!==undefined && cur!==lm[attr])) om[attr]=cur;
+    var next=trString(om[attr].trim());
+    lm[attr]=next;
+    if(cur!==next) el.setAttribute(attr,next);
+  });
+}
+function translateTree(root){
+  if(!root) return;
+  if(root.nodeType===3){ translateTextNode(root); return; }
+  if(root.nodeType!==1 && root!==document.body) return;
+  var walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+  var nodes=[],n;
+  while((n=walker.nextNode())) nodes.push(n);
+  nodes.forEach(translateTextNode);
+  if(root.querySelectorAll){
+    translateAttrs(root);
+    root.querySelectorAll("[placeholder],[title],[aria-label]").forEach(translateAttrs);
+  }
+}
+var observer=new MutationObserver(function(muts){
+  muts.forEach(function(mu){
+    if(mu.type==="characterData") translateTextNode(mu.target);
+    else if(mu.type==="attributes") translateAttrs(mu.target);
+    else mu.addedNodes.forEach(function(node){ translateTree(node); });
+  });
+});
+
+/* значок і меню вибору мови */
+var CODES={uk:"UA",pl:"PL",ru:"RU",en:"EN"};
+var TITLES={uk:"Квартира 34",pl:"Mieszkanie 34",ru:"Квартира 34",en:"Apartment 34"};
+function applyLangChrome(){
+  document.documentElement.lang=lang;
+  document.title=TITLES[lang];
+  var code=document.getElementById("lang-code");
+  if(code) code.textContent=CODES[lang];
+  document.querySelectorAll("#lang-menu [data-lang]").forEach(function(b){
+    var on=b.dataset.lang===lang;
+    b.setAttribute("aria-checked",on?"true":"false");
+    b.classList.toggle("on",on);
+  });
+}
+function setLang(next,announce){
+  if(LANGS.indexOf(next)<0) return;
+  lang=next;
+  try{ localStorage.setItem(LANG_KEY,lang); }catch(e){}
+  applyLangChrome();
+  translateTree(document.body);
+  var menu=document.getElementById("lang-menu");
+  if(menu) menu.hidden=true;
+  if(announce && window.kv34Toast) window.kv34Toast(trString("Мову змінено"));
+}
+var langBtn=document.getElementById("lang-btn");
+var langMenu=document.getElementById("lang-menu");
+if(langBtn && langMenu){
+  langBtn.addEventListener("click",function(e){
+    e.stopPropagation();
+    langMenu.hidden=!langMenu.hidden;
+  });
+  langMenu.addEventListener("click",function(e){
+    var b=e.target.closest("[data-lang]");
+    if(b) setLang(b.dataset.lang,true);
+  });
+  document.addEventListener("click",function(e){
+    if(!langMenu.hidden && !e.target.closest(".hero-actions")) langMenu.hidden=true;
+  });
+  document.addEventListener("keydown",function(e){
+    if(e.key==="Escape") langMenu.hidden=true;
+  });
+}
+applyLangChrome();
+translateTree(document.body);
+observer.observe(document.body,{childList:true,subtree:true,characterData:true,
+  attributes:true,attributeFilter:ATTRS});
+window.kv34SetLang=setLang;
+window.kv34Lang=function(){ return lang; };
 })();
 </script>
 </body>
